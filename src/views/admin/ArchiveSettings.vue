@@ -1,0 +1,424 @@
+<template>
+  <PortalLayout page-title="Archive & Settings">
+    <div v-if="loading" class="d-flex justify-center py-12">
+      <v-progress-circular indeterminate color="primary" />
+    </div>
+
+    <v-alert v-else-if="error" type="error" variant="tonal" class="mt-4">
+      {{ error }}
+    </v-alert>
+
+    <div v-else>
+      <v-alert v-if="feedbackMsg" :type="feedbackType" variant="tonal" closable class="mb-4" @click:close="feedbackMsg = ''">
+        {{ feedbackMsg }}
+      </v-alert>
+
+      <v-row>
+        <!-- LEFT COLUMN (7/12) -->
+        <v-col cols="12" md="7">
+          <!-- Platform Settings -->
+          <v-card class="jays-card pa-6 mb-4">
+            <h2 class="font-serif text-h6 mb-4" style="color: #294C40;">Platform Settings</h2>
+
+            <v-row dense>
+              <v-col v-for="tile in settingTiles" :key="tile.key" cols="6" sm="4">
+                <v-text-field
+                  v-model.number="settingsForm[tile.key]"
+                  :label="tile.label"
+                  type="number"
+                  variant="outlined"
+                  density="compact"
+                />
+              </v-col>
+            </v-row>
+
+            <div class="d-flex align-center justify-space-between flex-wrap ga-3 mt-2 pt-3" style="border-top: 1px solid #EFEAE0;">
+              <v-tooltip text="Phase 2 feature — disabled during Phase 1 pilot">
+                <template #activator="{ props }">
+                  <div v-bind="props">
+                    <v-switch
+                      v-model="settingsForm.guest_features_enabled"
+                      label="Guest features (Phase 2)"
+                      color="#294C40"
+                      density="compact"
+                      hide-details
+                      disabled
+                    />
+                  </div>
+                </template>
+              </v-tooltip>
+
+              <v-btn
+                color="#294C40"
+                class="text-none text-white"
+                :loading="savingSettings"
+                @click="saveSettings"
+              >
+                Save Settings
+              </v-btn>
+            </div>
+          </v-card>
+
+          <!-- Agreement Versions -->
+          <v-card class="jays-card pa-6 mb-4">
+            <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">Agreement Versions</h2>
+            <div
+              v-for="agr in agreements"
+              :key="agr.id"
+              class="d-flex align-center justify-space-between py-2"
+              style="border-bottom: 1px solid #F0EAE0;"
+            >
+              <div>
+                <div class="font-weight-medium text-body-2">{{ agr.title }}</div>
+                <div class="text-caption" style="color: #6B6F69;">
+                  {{ agr.type }} · Version {{ agr.version }}
+                </div>
+              </div>
+              <div class="d-flex align-center ga-2">
+                <v-chip
+                  size="x-small"
+                  :style="agr.is_active
+                    ? { background: '#D4EDDA', color: '#155724' }
+                    : { background: '#E2E3E5', color: '#383D41' }"
+                >
+                  {{ agr.is_active ? 'Active' : 'Archived' }}
+                </v-chip>
+                <v-btn
+                  v-if="agr.is_active"
+                  size="x-small"
+                  variant="outlined"
+                  color="primary"
+                  class="text-none"
+                  @click="openAgreementModal(agr)"
+                >
+                  Publish New Version
+                </v-btn>
+              </div>
+            </div>
+          </v-card>
+
+          <!-- Email Templates -->
+          <v-card class="jays-card pa-6 mb-4">
+            <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">Email Templates</h2>
+            <div v-if="!templates.length" class="text-body-2" style="color: #6B6F69;">
+              No message templates configured.
+            </div>
+            <div
+              v-for="tpl in templates"
+              :key="tpl.id"
+              class="d-flex align-center justify-space-between py-2"
+              style="border-bottom: 1px solid #F0EAE0;"
+            >
+              <div>
+                <div class="font-weight-medium text-body-2">{{ tpl.name }}</div>
+                <div class="text-caption" style="color: #6B6F69;">Code: {{ tpl.code }}</div>
+              </div>
+              <v-btn
+                size="x-small"
+                variant="outlined"
+                color="primary"
+                class="text-none"
+                @click="openTemplateModal(tpl)"
+              >
+                Edit
+              </v-btn>
+            </div>
+          </v-card>
+
+          <!-- Archive Table -->
+          <v-card class="jays-card pa-6">
+            <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">Archived Applications</h2>
+            <div v-if="!archiveList.length" class="text-body-2" style="color: #6B6F69;">
+              No archived applications.
+            </div>
+            <v-table v-else density="compact">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Outcome</th>
+                  <th>Archived</th>
+                  <th>Keep Until</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in archiveList" :key="item.id">
+                  <td class="text-body-2 font-weight-medium">{{ item.name }}</td>
+                  <td class="text-caption text-capitalize">{{ item.outcome }}</td>
+                  <td class="text-caption">{{ item.archived_at || '—' }}</td>
+                  <td class="text-caption">{{ item.retention_until || '—' }}</td>
+                  <td class="text-right">
+                    <v-btn
+                      size="x-small"
+                      variant="outlined"
+                      color="error"
+                      class="text-none"
+                      @click="confirmPurge(item)"
+                    >
+                      Purge
+                    </v-btn>
+                  </td>
+                </tr>
+              </tbody>
+            </v-table>
+          </v-card>
+        </v-col>
+
+        <!-- RIGHT COLUMN: AUDIT LOG (5/12) -->
+        <v-col cols="12" md="5">
+          <v-card class="jays-card pa-5">
+            <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Audit Log (last 50)</h3>
+            <div v-if="!auditLog.length" class="text-body-2" style="color: #6B6F69;">
+              No audit events recorded yet.
+            </div>
+            <div v-else style="max-height: 620px; overflow-y: auto;">
+              <div
+                v-for="entry in auditLog"
+                :key="entry.id"
+                class="py-2"
+                style="border-bottom: 1px solid #F0EAE0;"
+              >
+                <div class="d-flex justify-space-between text-caption" style="color: #6B6F69;">
+                  <span>{{ entry.user_name }}</span>
+                  <span>{{ formatDateTime(entry.created_at) }}</span>
+                </div>
+                <div class="text-body-2 font-weight-medium">{{ entry.action }}</div>
+                <div v-if="entry.details" class="text-caption" style="color: #6B6F69;">
+                  {{ JSON.stringify(entry.details) }}
+                </div>
+              </div>
+            </div>
+          </v-card>
+        </v-col>
+      </v-row>
+    </div>
+
+    <!-- Agreement New Version Modal -->
+    <v-dialog v-model="agreementModal" max-width="600">
+      <v-card class="pa-6">
+        <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Publish New Agreement Version</h3>
+        <v-text-field v-model="agrForm.title" label="Title" variant="outlined" density="compact" class="mb-3" />
+        <v-text-field v-model="agrForm.version" label="Version (e.g. v2.0)" variant="outlined" density="compact" class="mb-3" />
+        <v-textarea v-model="agrForm.content" label="Full Content" variant="outlined" rows="8" class="mb-4" />
+        <div class="d-flex justify-end ga-2">
+          <v-btn variant="text" class="text-none" @click="agreementModal = false">Cancel</v-btn>
+          <v-btn color="#294C40" class="text-none text-white" :loading="savingAgr" @click="publishAgreement">
+            Publish Version
+          </v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
+
+    <!-- Email Template Modal -->
+    <v-dialog v-model="templateModal" max-width="600">
+      <v-card class="pa-6">
+        <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Edit Email Template</h3>
+        <v-text-field v-model="tplForm.name" label="Template Name" variant="outlined" density="compact" class="mb-3" />
+        <v-text-field v-model="tplForm.subject" label="Subject" variant="outlined" density="compact" class="mb-3" />
+        <v-textarea v-model="tplForm.body" label="Body" variant="outlined" rows="6" class="mb-4" />
+        <div class="d-flex justify-end ga-2">
+          <v-btn variant="text" class="text-none" @click="templateModal = false">Cancel</v-btn>
+          <v-btn color="#294C40" class="text-none text-white" :loading="savingTpl" @click="saveTemplate">
+            Save Template
+          </v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
+
+    <!-- Purge Confirm Modal -->
+    <v-dialog v-model="purgeDialog" max-width="440">
+      <v-card class="pa-6">
+        <h3 class="font-serif text-h6 mb-2" style="color: #A85A38;">Purge Archived Application?</h3>
+        <p class="text-body-2 mb-3" style="color: #6B6F69;">
+          Permanently delete the archived application for <strong>{{ purgeTarget?.name }}</strong>? This cannot be undone.
+        </p>
+        <v-text-field
+          v-model="purgeConfirmText"
+          label="Type PURGE to confirm"
+          variant="outlined"
+          density="compact"
+          class="mb-4"
+        />
+        <div class="d-flex justify-end ga-2">
+          <v-btn variant="text" class="text-none" @click="purgeDialog = false">Cancel</v-btn>
+          <v-btn
+            color="error"
+            class="text-none"
+            :disabled="purgeConfirmText !== 'PURGE'"
+            :loading="purging"
+            @click="executePurge"
+          >
+            Purge
+          </v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
+  </PortalLayout>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import PortalLayout from '@/layouts/PortalLayout.vue'
+import http from '@/api/http'
+
+const loading = ref(true)
+const error = ref('')
+const feedbackMsg = ref('')
+const feedbackType = ref('success')
+
+const settingsForm = ref({
+  score_approve: 25,
+  score_conditional: 18,
+  score_defer: 12,
+  retention_months: 12,
+  calendar_stale_days: 14,
+  target_homes: 10,
+  guest_features_enabled: false,
+})
+
+const agreements = ref([])
+const templates = ref([])
+const archiveList = ref([])
+const auditLog = ref([])
+
+const savingSettings = ref(false)
+const agreementModal = ref(false)
+const savingAgr = ref(false)
+const agrForm = ref({ id: null, title: '', version: '', content: '' })
+
+const templateModal = ref(false)
+const savingTpl = ref(false)
+const tplForm = ref({ id: null, name: '', subject: '', body: '' })
+
+const purgeDialog = ref(false)
+const purgeTarget = ref(null)
+const purgeConfirmText = ref('')
+const purging = ref(false)
+
+const settingTiles = [
+  { key: 'score_approve', label: 'Approve from (score)' },
+  { key: 'score_conditional', label: 'Conditional from' },
+  { key: 'score_defer', label: 'Defer from' },
+  { key: 'retention_months', label: 'Retention months' },
+  { key: 'calendar_stale_days', label: 'Calendar reminder days' },
+  { key: 'target_homes', label: 'Target homes' },
+]
+
+async function loadAll() {
+  loading.value = true
+  error.value = ''
+  try {
+    const res = await http.get('/admin/settings')
+    Object.assign(settingsForm.value, res.data.settings || {})
+    agreements.value = res.data.agreements || []
+    templates.value = res.data.templates || []
+    archiveList.value = res.data.archive_list || []
+    auditLog.value = res.data.audit_log || []
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Could not load settings.'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadAll)
+
+async function saveSettings() {
+  savingSettings.value = true
+  try {
+    await http.put('/admin/settings', settingsForm.value)
+    feedbackMsg.value = 'Settings saved.'
+    feedbackType.value = 'success'
+    await loadAll()
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Failed to save settings.'
+    feedbackType.value = 'error'
+  } finally {
+    savingSettings.value = false
+  }
+}
+
+function openAgreementModal(agr) {
+  agrForm.value = { id: agr.id, title: agr.title, version: '', content: agr.content }
+  agreementModal.value = true
+}
+
+async function publishAgreement() {
+  savingAgr.value = true
+  try {
+    await http.post(`/admin/agreements/${agrForm.value.id}/new-version`, {
+      title: agrForm.value.title,
+      version: agrForm.value.version,
+      content: agrForm.value.content,
+    })
+    agreementModal.value = false
+    feedbackMsg.value = 'New agreement version published.'
+    feedbackType.value = 'success'
+    await loadAll()
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Failed to publish version.'
+    feedbackType.value = 'error'
+  } finally {
+    savingAgr.value = false
+  }
+}
+
+function openTemplateModal(tpl) {
+  tplForm.value = { id: tpl.id, name: tpl.name, subject: tpl.subject, body: tpl.body }
+  templateModal.value = true
+}
+
+async function saveTemplate() {
+  savingTpl.value = true
+  try {
+    await http.put(`/admin/templates/${tplForm.value.id}`, {
+      name: tplForm.value.name,
+      subject: tplForm.value.subject,
+      body: tplForm.value.body,
+    })
+    templateModal.value = false
+    feedbackMsg.value = 'Email template updated.'
+    feedbackType.value = 'success'
+    await loadAll()
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Failed to update template.'
+    feedbackType.value = 'error'
+  } finally {
+    savingTpl.value = false
+  }
+}
+
+function confirmPurge(item) {
+  purgeTarget.value = item
+  purgeConfirmText.value = ''
+  purgeDialog.value = true
+}
+
+async function executePurge() {
+  purging.value = true
+  try {
+    await http.delete(`/admin/archive/${purgeTarget.value.id}`, {
+      data: { confirmation: purgeConfirmText.value },
+    })
+    purgeDialog.value = false
+    feedbackMsg.value = 'Archived application purged.'
+    feedbackType.value = 'success'
+    await loadAll()
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Failed to purge archive.'
+    feedbackType.value = 'error'
+  } finally {
+    purging.value = false
+  }
+}
+
+function formatDateTime(dateStr) {
+  if (!dateStr) return '—'
+  return new Date(dateStr).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+</script>

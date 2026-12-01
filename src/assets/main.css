@@ -1,0 +1,165 @@
+:root {
+  --color-forest: #294C40;
+  --color-forest-dark: #1E372E;
+  --color-cream: #F7F1E7;
+  --color-white: #FFFFFF;
+  --color-terracotta: #A85A38;
+  --color-terracotta-hover: #924B2C;
+  --color-sage: #A8B6A0;
+  --color-sun: #F7C948;
+  --color-text: #2D302D;
+  --color-muted: #6B6F69;
+  --color-line: #E4DCCD;
+  --color-soft: #EEF0E8;
+
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background-color: var(--color-cream);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Serif headings default to forest green */
+h1:not(.text-white):not([style*="color"]),
+h2:not(.text-white):not([style*="color"]),
+h3:not(.text-white):not([style*="color"]),
+h4:not(.text-white):not([style*="color"]) {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+/* White text — must override Vuetify utility layers and heading defaults */
+.text-white,
+.text-white h1,
+.text-white h2,
+.text-white h3,
+.text-white h4,
+.text-white p,
+.text-white span,
+.text-white a {
+  color: #FFFFFF !important;
+}
+
+/* Explicit white on any element carrying the class regardless of nesting */
+[class*="text-white"] {
+  color: #FFFFFF !important;
+}
+
+:where(a:not(.text-white):not(.v-btn):not(.portal-nav-item)) {
+  color: var(--color-forest);
+  text-decoration: none;
+  transition: color 0.15s ease-in-out;
+}
+
+a {
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-terracotta);
+}
+
+/* JAYS Custom Card styling */
+.jays-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+}
+
+/* Labelled-box style from mockups */
+.labelled-box {
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  padding: 8px 14px 10px;
+  position: relative;
+  transition: border-color 0.15s ease;
+}
+
+.labelled-box:focus-within {
+  border-color: var(--color-forest);
+  box-shadow: 0 0 0 1px var(--color-forest);
+}
+
+.labelled-box-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-terracotta);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.labelled-box-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.labelled-box-input::placeholder {
+  color: #A0A59E;
+}
+
+/* OTP 6-box input */
+.otp-digit-box {
+  width: 52px;
+  height: 56px;
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-forest);
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.otp-digit-box:focus {
+  border-color: var(--color-forest);
+  box-shadow: 0 0 0 2px rgba(41, 76, 64, 0.2);
+}
+
+/* Chips */
+.chip-warning {
+  background-color: #F7E3B0 !important;
+  color: #6B4D00 !important;
+}
+
+.chip-danger {
+  background-color: #F2D5C8 !important;
+  color: #8A3A1C !important;
+}
+
+.chip-neutral {
+  background-color: #E1E1DC !important;
+  color: #555555 !important;
+}
+
+.chip-success {
+  background-color: #DDE5D9 !important;
+  color: #294C40 !important;
+}
