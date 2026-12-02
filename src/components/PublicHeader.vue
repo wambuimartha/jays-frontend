@@ -59,7 +59,12 @@ import IMAGES from '@/config/images'
 
 <style scoped>
 .public-header {
-  background-color: var(--color-cream);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: rgba(247, 241, 231, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-line);
 }
 
