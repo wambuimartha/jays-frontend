@@ -162,6 +162,49 @@
         </form>
       </v-card>
     </v-dialog>
+    <!-- In-app Document Viewer Dialog -->
+    <v-dialog v-model="viewerOpen" max-width="860" @update:model-value="!$event && closeViewer()">
+      <v-card class="jays-card overflow-hidden">
+        <div class="d-flex align-center justify-space-between flex-wrap ga-2 px-5 py-3" style="background: #294C40; color: #FFFFFF;">
+          <div class="d-flex align-center ga-3">
+            <v-btn variant="text" size="small" class="text-none text-white px-2" @click="closeViewer">
+              <v-icon start size="18">mdi-arrow-left</v-icon>
+              Back
+            </v-btn>
+            <div class="text-body-2 font-weight-bold text-white">
+              {{ viewerDoc ? typeLabel(viewerDoc.document_type) : '' }} — {{ viewerDoc?.filename || 'Document' }}
+            </div>
+          </div>
+          <v-btn
+            v-if="viewerUrl"
+            :href="viewerUrl"
+            :download="viewerDoc?.filename || 'document'"
+            variant="outlined"
+            size="small"
+            class="text-none text-white"
+            style="border-color: rgba(255,255,255,0.5);"
+          >
+            <v-icon start size="16">mdi-download</v-icon>
+            Download
+          </v-btn>
+        </div>
+
+        <div class="pa-4 text-center" style="background: #F7F1E7; max-height: 72vh; overflow: auto;">
+          <iframe
+            v-if="viewerIsPdf && viewerUrl"
+            :src="viewerUrl"
+            title="Document preview"
+            style="width: 100%; height: 65vh; border: none; border-radius: 8px; background: #FFFFFF;"
+          />
+          <img
+            v-else-if="viewerUrl"
+            :src="viewerUrl"
+            :alt="viewerDoc?.filename || 'Compliance document'"
+            style="max-width: 100%; max-height: 66vh; object-fit: contain; border-radius: 8px; border: 1px solid #E4DCCD; background: #FFFFFF;"
+          />
+        </div>
+      </v-card>
+    </v-dialog>
   </PortalLayout>
 </template>
 
@@ -172,6 +215,10 @@ import http from '@/api/http'
 
 const loading = ref(true)
 const documents = ref([])
+const viewerOpen = ref(false)
+const viewerUrl = ref('')
+const viewerDoc = ref(null)
+const viewerIsPdf = ref(false)
 
 const uploadDialog = ref(false)
 const selectedCategory = ref(null)
@@ -243,9 +290,7 @@ async function submitUpload() {
     if (uploadExpiresAt.value) {
       formData.append('expires_at', uploadExpiresAt.value)
     }
-    await http.post('/host/documents', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    await http.post('/host/documents', formData)
     uploadDialog.value = false
     await fetchDocuments()
   } catch (err) {
@@ -257,8 +302,21 @@ async function submitUpload() {
 
 async function viewDocument(doc) {
   const res = await http.get(`/host/documents/${doc.id}/view`, { responseType: 'blob' })
-  const url = URL.createObjectURL(res.data)
-  window.open(url, '_blank', 'noopener')
+  if (viewerUrl.value) URL.revokeObjectURL(viewerUrl.value)
+  viewerUrl.value = URL.createObjectURL(res.data)
+  viewerDoc.value = doc
+  const mime = res.data?.type || ''
+  viewerIsPdf.value = mime.includes('pdf') || (doc.filename || '').toLowerCase().endsWith('.pdf')
+  viewerOpen.value = true
+}
+
+function closeViewer() {
+  viewerOpen.value = false
+  if (viewerUrl.value) {
+    URL.revokeObjectURL(viewerUrl.value)
+    viewerUrl.value = ''
+  }
+  viewerDoc.value = null
 }
 
 async function deleteDocument(id) {

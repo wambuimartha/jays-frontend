@@ -80,6 +80,13 @@
                     {{ app.evaluation.suggested_outcome }}
                   </v-chip>
                 </div>
+                <div v-if="app.user_id || app.user?.id" class="mt-2 pt-2" style="border-top: 1px solid #F3EFE6;">
+                  <WhatsAppNudgeButton
+                    :host-id="app.user_id || app.user?.id"
+                    :host-name="app.user?.name || 'Host'"
+                    compact
+                  />
+                </div>
               </v-card>
             </div>
           </v-card>
@@ -93,6 +100,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import PortalLayout from '@/layouts/PortalLayout.vue'
+import WhatsAppNudgeButton from '@/components/WhatsAppNudgeButton.vue'
 import http from '@/api/http'
 
 const router = useRouter()

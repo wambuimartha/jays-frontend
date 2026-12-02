@@ -59,6 +59,44 @@
             </div>
           </v-card>
 
+          <!-- WhatsApp Message Template -->
+          <v-card class="jays-card pa-6 mb-4">
+            <h2 class="font-serif text-h6 mb-1" style="color: #294C40;">WhatsApp message</h2>
+            <p class="text-caption mb-4" style="color: #6B6F69;">
+              Prefilled message used when an admin clicks "Message on WhatsApp". Use <code>{name}</code> for the host's first name. Do not include links, codes, or OTPs.
+            </p>
+
+            <v-textarea
+              v-model="whatsappTemplate"
+              label="WhatsApp nudge template"
+              variant="outlined"
+              rows="3"
+              maxlength="300"
+              counter="300"
+              class="mb-3"
+            />
+
+            <div class="pa-3 rounded-lg mb-4" style="background: #FBF8F3; border: 1px solid #E4DCCD;">
+              <div class="text-caption font-weight-bold text-uppercase mb-1" style="color: #A85A38;">
+                Live preview (sample host: Grace)
+              </div>
+              <div class="text-body-2" style="color: #2D302D; white-space: pre-wrap;">
+                {{ whatsappPreview }}
+              </div>
+            </div>
+
+            <div class="d-flex justify-end">
+              <v-btn
+                color="#294C40"
+                class="text-none text-white"
+                :loading="savingWhatsappTemplate"
+                @click="saveWhatsappTemplate"
+              >
+                Save WhatsApp Template
+              </v-btn>
+            </div>
+          </v-card>
+
           <!-- Agreement Versions -->
           <v-card class="jays-card pa-6 mb-4">
             <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">Agreement Versions</h2>
@@ -257,7 +295,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import http from '@/api/http'
 
@@ -294,6 +332,12 @@ const purgeDialog = ref(false)
 const purgeTarget = ref(null)
 const purgeConfirmText = ref('')
 const purging = ref(false)
+const whatsappTemplate = ref('')
+const savingWhatsappTemplate = ref(false)
+
+const whatsappPreview = computed(() => {
+  return (whatsappTemplate.value || '').replaceAll('{name}', 'Grace')
+})
 
 const settingTiles = [
   { key: 'score_approve', label: 'Approve from (score)' },
@@ -308,12 +352,16 @@ async function loadAll() {
   loading.value = true
   error.value = ''
   try {
-    const res = await http.get('/admin/settings')
+    const [res, waRes] = await Promise.all([
+      http.get('/admin/settings'),
+      http.get('/admin/settings/whatsapp-template'),
+    ])
     Object.assign(settingsForm.value, res.data.settings || {})
     agreements.value = res.data.agreements || []
     templates.value = res.data.templates || []
     archiveList.value = res.data.archive_list || []
     auditLog.value = res.data.audit_log || []
+    whatsappTemplate.value = waRes.data?.template || ''
   } catch (err) {
     error.value = err.response?.data?.message || 'Could not load settings.'
   } finally {
@@ -335,6 +383,27 @@ async function saveSettings() {
     feedbackType.value = 'error'
   } finally {
     savingSettings.value = false
+  }
+}
+
+async function saveWhatsappTemplate() {
+  savingWhatsappTemplate.value = true
+  feedbackMsg.value = ''
+  try {
+    const res = await http.put('/admin/settings/whatsapp-template', {
+      template: whatsappTemplate.value,
+    })
+    whatsappTemplate.value = res.data.template
+    feedbackMsg.value = res.data.message || 'WhatsApp message template saved.'
+    feedbackType.value = 'success'
+  } catch (err) {
+    const firstErr = err.response?.data?.errors
+      ? Object.values(err.response.data.errors).flat()[0]
+      : null
+    feedbackMsg.value = firstErr || err.response?.data?.message || 'Failed to save WhatsApp template.'
+    feedbackType.value = 'error'
+  } finally {
+    savingWhatsappTemplate.value = false
   }
 }
 

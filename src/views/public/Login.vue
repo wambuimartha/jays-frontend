@@ -3,16 +3,20 @@
     <!-- PUBLIC HEADER -->
     <PublicHeader />
 
-    <!-- BANNER -->
-    <div class="px-4 px-md-8 pt-4 pb-2">
-      <div class="login-banner pa-5 pa-md-7 rounded-xl text-white">
-        <div class="d-inline-block px-3 py-1 rounded-pill mb-2 font-weight-bold text-caption" style="background: #F7C948; color: #2D302D;">
-          SIGN IN & HOST PORTAL
+    <!-- HEADER -->
+    <div class="px-4 px-md-8 pt-6 pb-2">
+      <div class="mx-auto" style="max-width: 1040px;">
+        <div class="login-banner pa-5 pa-md-6 rounded-xl d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between ga-4">
+          <div>
+            <div class="d-inline-block px-3 py-1 rounded-pill mb-2 font-weight-bold text-caption" style="background: #F7C948; color: #1E372E; letter-spacing: 0.5px;">
+              SIGN IN &amp; HOST PORTAL
+            </div>
+            <h1 class="font-serif text-h4 mb-1" style="color: #FFFFFF !important;">Sign in and join</h1>
+            <p class="text-body-2 mb-0" style="color: rgba(255, 255, 255, 0.88);">
+              Email codes only by default. No passwords required, no invitation codes to type.
+            </p>
+          </div>
         </div>
-        <h1 class="font-serif text-h4 text-md-h3 text-white mb-2" style="color: #FFFFFF !important;">Sign in and join</h1>
-        <p class="text-body-1 opacity-90 mb-0">
-          Email codes only by default. No passwords required, no invitation codes to type.
-        </p>
       </div>
     </div>
 
@@ -235,7 +239,7 @@
 
     <!-- FOOTER -->
     <footer class="py-4 px-6 text-center text-caption text-muted" style="border-top: 1px solid var(--color-line); color: #6B6F69;">
-      JAYS Homestays · More Than a Stay. A Shared Life.
+      JAYS Homely · More Than a Stay. A Shared Life.
     </footer>
   </div>
 </template>

@@ -80,6 +80,17 @@
 
               <v-btn
                 v-if="selectedDates.length > 0"
+                variant="flat"
+                color="primary"
+                :loading="updatingDates"
+                class="text-none font-weight-medium text-white"
+                @click="openSelectedDates"
+              >
+                Open {{ selectedDates.length }} selected
+              </v-btn>
+
+              <v-btn
+                v-if="selectedDates.length > 0"
                 variant="outlined"
                 color="secondary"
                 :loading="updatingDates"
@@ -322,6 +333,23 @@ async function blockSelectedDates() {
   }
 }
 
+async function openSelectedDates() {
+  updatingDates.value = true
+  calFeedback.value = ''
+  try {
+    await http.post('/host/availability', { dates: selectedDates.value, status: 'open' })
+    selectedDates.value = []
+    await fetchAvailability()
+    calFeedbackType.value = 'success'
+    calFeedback.value = 'Selected dates are now open (green).'
+  } catch (err) {
+    calFeedbackType.value = 'error'
+    calFeedback.value = err.response?.data?.message || 'Could not open dates.'
+  } finally {
+    updatingDates.value = false
+  }
+}
+
 async function confirmAndOpenDates() {
   updatingDates.value = true
   calFeedback.value = ''
@@ -366,8 +394,8 @@ async function confirmAndOpenDates() {
 }
 
 .cal-day-cell.status-open {
-  background: #8D9E83;
-  border-color: #7D8F73;
+  background: #4E7A56;
+  border-color: #3F6647;
   color: #FFFFFF;
 }
 
@@ -397,7 +425,7 @@ async function confirmAndOpenDates() {
 }
 
 .legend-pill.status-open {
-  background: #8D9E83;
+  background: #4E7A56;
   color: #FFFFFF;
 }
 

@@ -112,7 +112,7 @@
               </thead>
               <tbody>
                 <tr v-for="c in calendarStatus" :key="c.id">
-                  <td class="text-caption font-weight-medium">{{ c.name }}</td>
+                  <td class="text-caption font-weight-medium">{{ c.name || c.host_name || 'Unnamed Property' }}</td>
                   <td class="text-caption" style="color: #6B6F69;">
                     {{ c.last_calendar_confirmed_at ? formatDate(c.last_calendar_confirmed_at) : 'Never' }}
                   </td>

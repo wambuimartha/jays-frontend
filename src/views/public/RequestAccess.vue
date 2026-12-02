@@ -218,12 +218,10 @@
     <!-- FOOTER -->
     <footer class="px-4 px-md-8 pb-6 mt-auto">
       <div class="mx-auto" style="max-width: 1200px;">
-        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption" style="color: #FFFFFF;">
-          <div>JAYS Homestays · More Than a Stay. A Shared Life.</div>
-          <div class="d-flex align-center ga-4" style="opacity: 0.9;">
-            <span>hello@jayshomestays.co.ke</span>
-            <span>·</span>
-            <span>WhatsApp +254 7XX XXX XXX</span>
+        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption text-center text-sm-left" style="color: #FFFFFF;">
+          <div>JAYS Homely · More Than a Stay. A Shared Life.</div>
+          <div class="d-flex flex-wrap align-center justify-center ga-2 ga-sm-4" style="opacity: 0.9;">
+            <span>info@jayshomely.com</span>
             <span>·</span>
             <router-link to="/privacy" style="color: #FFFFFF !important;">Privacy</router-link>
             <span>·</span>

@@ -109,27 +109,32 @@
 
             <!-- COORDINATION OFFICE CARD -->
             <v-card class="pa-6 pa-sm-8 jays-card">
-              <h3 class="font-serif text-h5 text-forest mb-3">JAYS Coordination Office</h3>
-              <p class="text-body-2 text-muted mb-3" style="color: #6B6F69;">
-                [Location, Kenya]
-              </p>
-              <div class="d-flex flex-column ga-2 text-body-2 mb-4">
-                <a href="mailto:hello@jayshomestays.co.ke" class="text-forest font-weight-bold">
-                  hello@jayshomestays.co.ke
-                </a>
-                <span class="text-forest font-weight-medium">
-                  WhatsApp +254 7XX XXX XXX
-                </span>
+              <div class="text-caption font-weight-bold mb-1" style="color: #A85A38; letter-spacing: 0.6px; text-transform: uppercase;">
+                Direct contact
               </div>
-              <p class="text-caption text-muted mb-0" style="color: #6B6F69;">
-                Monday to Friday, 8am to 5pm EAT
-              </p>
+              <h3 class="font-serif text-h5 text-forest mb-4">JAYS Coordination Office</h3>
+              <div class="d-flex flex-column ga-3 text-body-2">
+                <div class="d-flex align-center ga-3">
+                  <v-icon size="18" color="primary">mdi-email-outline</v-icon>
+                  <a href="mailto:info@jayshomely.com" class="text-forest font-weight-bold">
+                    info@jayshomely.com
+                  </a>
+                </div>
+                <div class="d-flex align-center ga-3" style="color: #4A4D49;">
+                  <v-icon size="18" color="primary">mdi-map-marker-outline</v-icon>
+                  <span>Nairobi, Kenya</span>
+                </div>
+                <div class="d-flex align-center ga-3" style="color: #6B6F69;">
+                  <v-icon size="18" color="primary">mdi-clock-outline</v-icon>
+                  <span>Monday to Friday, 8am to 5pm EAT</span>
+                </div>
+              </div>
             </v-card>
           </v-col>
 
           <!-- RIGHT COLUMN: PORTRAIT PHOTO -->
           <v-col cols="12" md="6">
-            <div class="rounded-xl overflow-hidden h-100 position-relative" style="min-height: 500px; background-color: var(--color-sage);">
+            <div class="contact-photo-wrap rounded-xl overflow-hidden position-relative" style="background-color: var(--color-sage);">
               <img
                 :src="IMAGES.contactTea"
                 alt="Hands gently pouring hot tea into traditional cup"
@@ -145,12 +150,10 @@
     <!-- FOOTER -->
     <footer class="px-4 px-md-8 pb-6 mt-auto">
       <div class="mx-auto" style="max-width: 1200px;">
-        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption" style="color: #FFFFFF;">
-          <div>JAYS Homestays · More Than a Stay. A Shared Life.</div>
-          <div class="d-flex align-center ga-4" style="opacity: 0.9;">
-            <span>hello@jayshomestays.co.ke</span>
-            <span>·</span>
-            <span>WhatsApp +254 7XX XXX XXX</span>
+        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption text-center text-sm-left" style="color: #FFFFFF;">
+          <div>JAYS Homely · More Than a Stay. A Shared Life.</div>
+          <div class="d-flex flex-wrap align-center justify-center ga-2 ga-sm-4" style="opacity: 0.9;">
+            <span>info@jayshomely.com</span>
             <span>·</span>
             <router-link to="/privacy" style="color: #FFFFFF !important;">Privacy</router-link>
             <span>·</span>
@@ -213,6 +216,18 @@ function resetForm() {
 <style scoped>
 .object-cover {
   object-fit: cover;
+}
+
+.contact-photo-wrap {
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 960px) {
+  .contact-photo-wrap {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 520px;
+  }
 }
 
 .footer-bar {

@@ -13,7 +13,7 @@ export const IMAGES = {
   storyChapter1: '/images/15-spare-craft-beaded-bracelets-wrists-together.jpg',
   storyChapter2: '/images/17-spare-prayer-worship-raised-hand-bw.jpg',
   storyChapter3: '/images/18-spare-tea-hands-stirring-tea-with-bread.jpg',
-  storyChapter4: '/images/22-farm-sunrise-over-green-farmland.jpg',
+  storyChapter4: '/images/12-spare-meal-family-toast-at-dining-table.jpg',
 
   // Who JAYS is for
   whoForHosts: '/images/16-spare-craft-hosts-sharing-snacks-with-guests.png',

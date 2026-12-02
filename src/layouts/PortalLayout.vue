@@ -2,11 +2,11 @@
   <div class="portal-wrapper d-flex flex-column flex-md-row min-vh-100">
     <!-- SIDEBAR -->
     <aside class="portal-sidebar d-flex flex-column">
-      <!-- White card logo -->
+      <!-- Transparent logo + portal badge -->
       <div class="pa-4">
-        <div class="sidebar-logo-card d-flex flex-column align-center justify-center pa-3">
+        <div class="sidebar-logo-card d-flex flex-column align-center justify-center pa-2">
           <router-link :to="homeRoute" class="d-flex align-center justify-center">
-            <img :src="IMAGES.logo" alt="JAYS Homestays" class="sidebar-logo" />
+            <img :src="IMAGES.logo" alt="JAYS Homely" class="sidebar-logo" />
           </router-link>
           <div class="sidebar-portal-badge mt-2 text-caption font-weight-bold">
             {{ isStaff ? 'JAYS Team' : 'Host Portal' }}
@@ -234,12 +234,26 @@ async function handleLogout() {
 <style scoped>
 .portal-wrapper {
   background-color: var(--color-cream);
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.portal-main-container {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .portal-sidebar {
-  width: 212px;
+  width: 220px;
   background-color: var(--color-forest);
   flex-shrink: 0;
+}
+
+@media (min-width: 960px) {
+  .portal-sidebar {
+    min-height: 100vh;
+  }
 }
 
 @media (max-width: 959px) {
@@ -270,20 +284,21 @@ async function handleLogout() {
 }
 
 .sidebar-logo-card {
-  background: #FFFFFF;
+  background: transparent;
   border-radius: 12px;
 }
 
 .sidebar-logo {
-  height: 42px;
+  height: 48px;
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
 }
 
 .sidebar-portal-badge {
-  color: var(--color-forest);
-  background: var(--color-soft);
-  padding: 2px 10px;
+  color: #1E372E;
+  background: #EEF0E8;
+  padding: 2px 12px;
   border-radius: 99px;
   letter-spacing: 0.5px;
   text-transform: uppercase;

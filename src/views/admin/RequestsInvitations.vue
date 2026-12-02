@@ -36,9 +36,18 @@
             density="compact"
             class="mb-4"
             closable
-            @click:close="directSuccess = ''"
+            @click:close="directSuccess = ''; lastInvitedHostId = null"
           >
-            {{ directSuccess }}
+            <div class="d-flex align-center justify-space-between flex-wrap ga-2">
+              <span>{{ directSuccess }}</span>
+              <WhatsAppNudgeButton
+                v-if="lastInvitedHostId"
+                :host-id="lastInvitedHostId"
+                :host-name="lastInvitedName"
+                label="Also nudge on WhatsApp"
+                compact
+              />
+            </div>
           </v-alert>
           <v-alert
             v-if="directError"
@@ -68,6 +77,14 @@
                 <label class="labelled-box-label">PHONE / WHATSAPP (optional)</label>
                 <input v-model="compose.phone" type="tel" class="labelled-box-input" placeholder="+254 7XX XXX XXX" />
               </div>
+              <v-checkbox
+                v-if="compose.phone"
+                v-model="compose.whatsapp_opt_in"
+                label="Host gave WhatsApp consent"
+                color="primary"
+                density="compact"
+                hide-details
+              />
             </v-col>
 
             <!-- Middle: personal note -->
@@ -89,12 +106,12 @@
               <h3 class="font-serif text-subtitle-1 mb-3" style="color:#294C40;">Email preview</h3>
               <div class="email-preview-box pa-4 rounded-lg">
                 <div class="email-preview-header mb-3">
-                  <strong style="font-size:14px; font-family: Georgia, serif;">JAYS Homestays</strong><br>
+                  <strong style="font-size:14px; font-family: Georgia, serif;">JAYS Homely</strong><br>
                   <span style="font-size:11px; opacity:0.8;">More Than a Stay. A Shared Life.</span>
                 </div>
                 <p class="text-body-2 mb-2">Dear <strong>{{ compose.name || 'Host Partner' }}</strong>,</p>
                 <p class="text-body-2 mb-2" style="color:#4A4D49; line-height:1.5;">
-                  We are delighted to invite you to become a host partner with the JAYS Homestays network.
+                  We are delighted to invite you to become a host partner with the JAYS Homely network.
                 </p>
                 <div v-if="compose.personal_note" class="personal-note-preview mb-2">
                   <em style="font-size:13px;">"{{ compose.personal_note }}"</em>
@@ -148,11 +165,13 @@
             v-model="selectedTab"
             color="primary"
             density="compact"
-            class="px-4 pt-3"
+            grow
+            :show-arrows="false"
+            class="px-3 pt-2"
           >
-            <v-tab value="new">New Requests ({{ newRequests.length }})</v-tab>
-            <v-tab value="invited">Invitations ({{ invitations.length }})</v-tab>
-            <v-tab value="declined">Declined ({{ declined.length }})</v-tab>
+            <v-tab value="new" class="text-none text-caption font-weight-medium px-2">Requests ({{ newRequests.length }})</v-tab>
+            <v-tab value="invited" class="text-none text-caption font-weight-medium px-2">Invitations ({{ invitations.length }})</v-tab>
+            <v-tab value="declined" class="text-none text-caption font-weight-medium px-2">Declined ({{ declined.length }})</v-tab>
           </v-tabs>
 
           <v-divider />
@@ -329,6 +348,21 @@
             <v-alert v-if="actionSuccess" type="success" variant="tonal" density="compact" class="mt-4">
               {{ actionSuccess }}
             </v-alert>
+
+            <div v-if="selectedItem.host_id" class="mt-4 pt-3" style="border-top: 1px solid #EFEAE0;">
+              <div class="text-caption mb-2" style="color: #6B6F69;">Replied by email? Nudge them on WhatsApp:</div>
+              <WhatsAppNudgeButton
+                :host-id="selectedItem.host_id"
+                :host-name="selectedItem.name"
+              />
+            </div>
+            <div v-if="selectedItem.host_id" class="mt-4 pt-3" style="border-top: 1px solid #EFEAE0;">
+              <div class="text-caption mb-2" style="color: #6B6F69;">Replied by email? Nudge them on WhatsApp:</div>
+              <WhatsAppNudgeButton
+                :host-id="selectedItem.host_id"
+                :host-name="selectedItem.name"
+              />
+            </div>
           </div>
 
           <!-- INVITATION DETAIL -->
@@ -382,6 +416,14 @@
             <v-alert v-if="actionSuccess" type="success" variant="tonal" density="compact" class="mt-4">
               {{ actionSuccess }}
             </v-alert>
+
+            <div v-if="selectedItem.host_id" class="mt-4 pt-3" style="border-top: 1px solid #EFEAE0;">
+              <div class="text-caption mb-2" style="color: #6B6F69;">Replied by email? Nudge them on WhatsApp:</div>
+              <WhatsAppNudgeButton
+                :host-id="selectedItem.host_id"
+                :host-name="selectedItem.name"
+              />
+            </div>
           </div>
 
           <!-- DECLINED DETAIL -->
@@ -427,6 +469,14 @@
             <v-alert v-if="actionSuccess" type="success" variant="tonal" density="compact" class="mt-4">
               {{ actionSuccess }}
             </v-alert>
+
+            <div v-if="selectedItem.host_id" class="mt-4 pt-3" style="border-top: 1px solid #EFEAE0;">
+              <div class="text-caption mb-2" style="color: #6B6F69;">Replied by email? Nudge them on WhatsApp:</div>
+              <WhatsAppNudgeButton
+                :host-id="selectedItem.host_id"
+                :host-name="selectedItem.name"
+              />
+            </div>
           </div>
         </v-col>
       </v-row>
@@ -465,6 +515,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import PortalLayout from '@/layouts/PortalLayout.vue'
+import WhatsAppNudgeButton from '@/components/WhatsAppNudgeButton.vue'
 import http from '@/api/http'
 
 // ── data ──────────────────────────────────────────────────────────────────────
@@ -487,7 +538,9 @@ const showCompose  = ref(true)
 const directSending = ref(false)
 const directSuccess = ref('')
 const directError   = ref('')
-const compose = ref({ name: '', email: '', phone: '', personal_note: '' })
+const compose = ref({ name: '', email: '', phone: '', personal_note: '', whatsapp_opt_in: false })
+const lastInvitedHostId = ref(null)
+const lastInvitedName = ref('')
 
 // ── computed ───────────────────────────────────────────────────────────────────
 const newRequests = computed(() => requests.value.filter(r => r.status === 'new'))
@@ -512,9 +565,11 @@ async function loadData() {
 
 // ── direct invite ──────────────────────────────────────────────────────────────
 function resetCompose() {
-  compose.value = { name: '', email: '', phone: '', personal_note: '' }
+  compose.value = { name: '', email: '', phone: '', personal_note: '', whatsapp_opt_in: false }
   directSuccess.value = ''
   directError.value   = ''
+  lastInvitedHostId.value = null
+  lastInvitedName.value = ''
 }
 
 async function sendDirectInvite() {
@@ -522,10 +577,17 @@ async function sendDirectInvite() {
   directSending.value = true
   directSuccess.value = ''
   directError.value   = ''
+  lastInvitedHostId.value = null
   try {
     const sentEmail = compose.value.email
-    await http.post('/admin/invitations/direct', compose.value)
-    compose.value = { name: '', email: '', phone: '', personal_note: '' }
+    const sentName = compose.value.name || 'Host Partner'
+    const hadPhoneAndConsent = Boolean(compose.value.phone && compose.value.whatsapp_opt_in)
+    const res = await http.post('/admin/invitations/direct', compose.value)
+    if (hadPhoneAndConsent && res.data?.host_id) {
+      lastInvitedHostId.value = res.data.host_id
+      lastInvitedName.value = sentName
+    }
+    compose.value = { name: '', email: '', phone: '', personal_note: '', whatsapp_opt_in: false }
     directSuccess.value = `Successfully sent invitation email to ${sentEmail}. They will receive the onboarding steps and their personal join link.`
     await loadData()
     // Switch to invitations tab so they can see it

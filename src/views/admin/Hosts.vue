@@ -55,7 +55,10 @@
                 <span class="font-weight-bold text-body-2">{{ h.name }}</span>
               </template>
               <template #subtitle>
-                <span class="text-caption">{{ h.property?.name || 'No property' }}</span>
+                <div class="text-caption">{{ h.property?.name || 'No property' }}</div>
+                <div v-if="h.last_nudge" class="text-caption mt-1" style="color: #294C40;">
+                  Last nudged {{ formatRelativeTime(h.last_nudge.sent_at) }} by {{ h.last_nudge.actor_name }}
+                </div>
               </template>
               <template #append>
                 <div class="d-flex flex-column align-end ga-1">
@@ -101,6 +104,16 @@
               <h2 class="font-serif text-h5 mb-1" style="color: #294C40;">{{ detail.user.name }}</h2>
               <div class="text-body-2" style="color: #6B6F69;">
                 {{ detail.user.email }} · {{ detail.user.phone || 'No phone' }}
+              </div>
+              <div v-if="detail.last_nudge" class="text-caption mt-1" style="color: #294C40;">
+                Last nudged {{ formatRelativeTime(detail.last_nudge.sent_at) }} by {{ detail.last_nudge.actor_name }}
+              </div>
+              <div class="mt-3">
+                <WhatsAppNudgeButton
+                  :host-id="detail.user.id"
+                  :host-name="detail.user.name"
+                  @nudged="onHostNudged"
+                />
               </div>
             </div>
             <v-chip size="small" :style="hostStatusStyle(detail.user.status)" class="text-capitalize font-weight-medium">
@@ -170,68 +183,109 @@
               </v-col>
             </v-row>
 
-            <div v-if="allDocs.length" class="d-flex flex-column ga-2">
+            <div v-if="allDocs.length" class="d-flex flex-column ga-3">
               <div
                 v-for="doc in allDocs"
                 :key="doc.id"
-                class="pa-3"
-                style="border: 1px solid #E4DCCD; border-radius: 8px; background: #FFFFFF;"
+                class="pa-4"
+                style="border: 1px solid #E4DCCD; border-radius: 12px; background: #FFFFFF;"
               >
-                <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">
-                  <div>
-                    <span class="text-caption font-weight-bold text-uppercase mr-2" style="color: #A85A38;">
+                <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
+                  <div class="d-flex align-center flex-wrap ga-2">
+                    <v-chip size="x-small" style="background: #F7F1E7; color: #A85A38;" class="font-weight-bold text-uppercase">
                       {{ categoryLabel(doc.type) }}
+                    </v-chip>
+                    <span class="text-body-2 font-weight-medium" style="color: #2D302D;">
+                      {{ doc.file_name || 'Uploaded document' }}
                     </span>
-                    <span class="text-body-2 font-weight-medium">{{ doc.file_name || 'Uploaded document' }}</span>
-                    <span v-if="doc.expires_at" class="text-caption ml-2" style="color: #6B6F69;">
+                    <span v-if="doc.expires_at" class="text-caption" style="color: #6B6F69;">
                       · Expires {{ formatDate(doc.expires_at) }}
                     </span>
                   </div>
                   <div class="d-flex align-center ga-2">
-                    <v-chip size="x-small" :style="docStatusStyle(doc.status)" class="text-capitalize">
+                    <v-chip size="small" :style="docStatusStyle(doc.status)" class="text-capitalize font-weight-medium">
                       {{ doc.status.replace(/_/g, ' ') }}
                     </v-chip>
                     <v-btn
-                      size="x-small"
+                      size="small"
                       variant="outlined"
                       color="primary"
                       class="text-none"
+                      :loading="loadingDocId === doc.id"
                       @click="viewDocument(doc)"
                     >
-                      <v-icon start size="14">mdi-eye-outline</v-icon>
-                      View
+                      <v-icon start size="16">mdi-eye-outline</v-icon>
+                      View Document
                     </v-btn>
                   </div>
                 </div>
 
-                <div class="d-flex align-center ga-2 flex-wrap">
+                <!-- Verified state -->
+                <div
+                  v-if="doc.status === 'verified'"
+                  class="pa-3 rounded-lg d-flex align-center justify-space-between flex-wrap ga-2"
+                  style="background: #EEF5EE; border: 1px solid #C8E0C9;"
+                >
+                  <div class="d-flex align-center ga-2 text-body-2" style="color: #155724;">
+                    <v-icon size="18" color="#155724">mdi-check-circle-outline</v-icon>
+                    <span>
+                      <strong>Verified</strong>
+                      <span v-if="doc.reviewed_at"> on {{ formatDate(doc.reviewed_at) }}</span>
+                      <span v-if="doc.admin_feedback"> · Note: {{ doc.admin_feedback }}</span>
+                    </span>
+                  </div>
+                  <v-btn
+                    size="x-small"
+                    variant="text"
+                    color="warning"
+                    class="text-none"
+                    @click="reopenDocReview(doc)"
+                  >
+                    Request info instead
+                  </v-btn>
+                </div>
+
+                <!-- Pending or More info needed state -->
+                <div v-else>
+                  <div
+                    v-if="doc.status === 'more_info_needed' && doc.admin_feedback"
+                    class="pa-2 px-3 rounded-lg mb-3 text-caption"
+                    style="background: #FFF4EC; border: 1px solid #F2D5C8; color: #8A3A1C;"
+                  >
+                    <strong>Requested info:</strong> {{ doc.admin_feedback }}
+                  </div>
+
                   <v-text-field
                     v-model="docFeedback[doc.id]"
-                    placeholder="Optional feedback / reason if requesting info"
+                    label="Feedback / reason (optional for verify, recommended if requesting info)"
                     variant="outlined"
                     density="compact"
                     hide-details
-                    class="flex-grow-1"
+                    class="mb-3"
                   />
-                  <v-btn
-                    size="small"
-                    color="#294C40"
-                    class="text-none text-white"
-                    :loading="reviewingDocId === doc.id"
-                    @click="reviewDocument(doc, 'verified')"
-                  >
-                    Verify
-                  </v-btn>
-                  <v-btn
-                    size="small"
-                    variant="outlined"
-                    color="warning"
-                    class="text-none"
-                    :loading="reviewingDocId === doc.id"
-                    @click="reviewDocument(doc, 'more_info_needed')"
-                  >
-                    Request Info
-                  </v-btn>
+                  <div class="d-flex align-center justify-end ga-2 flex-wrap">
+                    <v-btn
+                      size="small"
+                      variant="outlined"
+                      color="warning"
+                      class="text-none"
+                      :loading="reviewingDocId === doc.id"
+                      @click="reviewDocument(doc, 'more_info_needed')"
+                    >
+                      <v-icon start size="16">mdi-message-alert-outline</v-icon>
+                      {{ doc.status === 'more_info_needed' ? 'Update Info Request' : 'Request Info' }}
+                    </v-btn>
+                    <v-btn
+                      size="small"
+                      color="#294C40"
+                      class="text-none text-white"
+                      :loading="reviewingDocId === doc.id"
+                      @click="reviewDocument(doc, 'verified')"
+                    >
+                      <v-icon start size="16">mdi-check-circle-outline</v-icon>
+                      Verify Document
+                    </v-btn>
+                  </div>
                 </div>
               </div>
             </div>
@@ -323,6 +377,98 @@
       </v-col>
     </v-row>
 
+    <!-- In-app Document Viewer Dialog -->
+    <v-dialog v-model="docViewerOpen" max-width="860" @update:model-value="!$event && closeDocViewer()">
+      <v-card class="jays-card overflow-hidden">
+        <div class="d-flex align-center justify-space-between flex-wrap ga-2 px-5 py-3" style="background: #294C40; color: #FFFFFF;">
+          <div class="d-flex align-center ga-3">
+            <v-btn
+              variant="text"
+              size="small"
+              class="text-none text-white px-2"
+              @click="closeDocViewer"
+            >
+              <v-icon start size="18">mdi-arrow-left</v-icon>
+              Back
+            </v-btn>
+            <div class="text-body-2 font-weight-bold text-white">
+              {{ docViewerDoc ? categoryLabel(docViewerDoc.type) : '' }} — {{ docViewerDoc?.file_name || 'Document' }}
+            </div>
+          </div>
+          <div class="d-flex align-center ga-2">
+            <v-chip
+              v-if="docViewerDoc"
+              size="x-small"
+              :style="docStatusStyle(docViewerDoc.status)"
+              class="text-capitalize font-weight-medium"
+            >
+              {{ docViewerDoc.status.replace(/_/g, ' ') }}
+            </v-chip>
+            <v-btn
+              v-if="docViewerUrl"
+              :href="docViewerUrl"
+              :download="docViewerDoc?.file_name || 'document'"
+              variant="outlined"
+              size="small"
+              class="text-none text-white"
+              style="border-color: rgba(255,255,255,0.5);"
+            >
+              <v-icon start size="16">mdi-download</v-icon>
+              Download
+            </v-btn>
+          </div>
+        </div>
+
+        <div class="pa-4 text-center" style="background: #F7F1E7; max-height: 72vh; overflow: auto;">
+          <iframe
+            v-if="docViewerIsPdf && docViewerUrl"
+            :src="docViewerUrl"
+            title="Compliance document preview"
+            style="width: 100%; height: 65vh; border: none; border-radius: 8px; background: #FFFFFF;"
+          />
+          <img
+            v-else-if="docViewerUrl"
+            :src="docViewerUrl"
+            :alt="docViewerDoc?.file_name || 'Compliance document'"
+            style="max-width: 100%; max-height: 66vh; object-fit: contain; border-radius: 8px; border: 1px solid #E4DCCD; background: #FFFFFF;"
+          />
+        </div>
+
+        <div
+          v-if="docViewerDoc && docViewerDoc.status !== 'verified'"
+          class="d-flex align-center justify-space-between flex-wrap ga-2 px-5 py-3"
+          style="background: #FFFFFF; border-top: 1px solid #E4DCCD;"
+        >
+          <v-btn variant="text" class="text-none" @click="closeDocViewer">
+            <v-icon start size="16">mdi-arrow-left</v-icon>
+            Back to Host
+          </v-btn>
+          <div class="d-flex align-center ga-2">
+            <v-btn
+              size="small"
+              variant="outlined"
+              color="warning"
+              class="text-none"
+              :loading="reviewingDocId === docViewerDoc.id"
+              @click="reviewFromViewer('more_info_needed')"
+            >
+              Request Info
+            </v-btn>
+            <v-btn
+              size="small"
+              color="#294C40"
+              class="text-none text-white"
+              :loading="reviewingDocId === docViewerDoc.id"
+              @click="reviewFromViewer('verified')"
+            >
+              <v-icon start size="16">mdi-check-circle-outline</v-icon>
+              Verify Document
+            </v-btn>
+          </div>
+        </div>
+      </v-card>
+    </v-dialog>
+
     <!-- Confirm Dialog -->
     <v-dialog v-model="confirmDialog" max-width="440">
       <v-card class="pa-6">
@@ -352,6 +498,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import PortalLayout from '@/layouts/PortalLayout.vue'
+import WhatsAppNudgeButton from '@/components/WhatsAppNudgeButton.vue'
 import http from '@/api/http'
 
 const route = useRoute()
@@ -477,6 +624,11 @@ onMounted(loadHosts)
 
 const docFeedback = ref({})
 const reviewingDocId = ref(null)
+const loadingDocId = ref(null)
+const docViewerOpen = ref(false)
+const docViewerUrl = ref('')
+const docViewerDoc = ref(null)
+const docViewerIsPdf = ref(false)
 
 const allDocs = computed(() => {
   const grouped = detail.value?.compliance_documents || {}
@@ -497,14 +649,42 @@ function docStatusStyle(status) {
 }
 
 async function viewDocument(doc) {
+  loadingDocId.value = doc.id
   try {
     const res = await http.get(`/admin/documents/${doc.id}/view`, { responseType: 'blob' })
-    const url = URL.createObjectURL(res.data)
-    window.open(url, '_blank', 'noopener')
+    if (docViewerUrl.value) URL.revokeObjectURL(docViewerUrl.value)
+    docViewerUrl.value = URL.createObjectURL(res.data)
+    docViewerDoc.value = doc
+    const mime = res.data?.type || ''
+    docViewerIsPdf.value = mime.includes('pdf') || (doc.file_name || '').toLowerCase().endsWith('.pdf')
+    docViewerOpen.value = true
   } catch (err) {
     feedbackMsg.value = err.response?.data?.message || 'Could not open document.'
     feedbackType.value = 'error'
+  } finally {
+    loadingDocId.value = null
   }
+}
+
+function closeDocViewer() {
+  docViewerOpen.value = false
+  if (docViewerUrl.value) {
+    URL.revokeObjectURL(docViewerUrl.value)
+    docViewerUrl.value = ''
+  }
+  docViewerDoc.value = null
+}
+
+function reopenDocReview(doc) {
+  doc.status = 'more_info_needed'
+  docFeedback.value[doc.id] = doc.admin_feedback || ''
+}
+
+async function reviewFromViewer(status) {
+  if (!docViewerDoc.value) return
+  const target = docViewerDoc.value
+  await reviewDocument(target, status)
+  closeDocViewer()
 }
 
 async function reviewDocument(doc, status) {
@@ -544,6 +724,25 @@ function hostStatusStyle(status) {
 function formatDate(dateStr) {
   if (!dateStr) return '—'
   return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+function formatRelativeTime(dateStr) {
+  if (!dateStr) return ''
+  const diffMs = Date.now() - new Date(dateStr).getTime()
+  const mins = Math.max(0, Math.floor(diffMs / 60000))
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins}m ago`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return `${hours}h ago`
+  const days = Math.floor(hours / 24)
+  return days === 1 ? '1 day ago' : `${days} days ago`
+}
+
+async function onHostNudged() {
+  await loadHosts()
+  if (selectedHostId.value) {
+    await selectHost(selectedHostId.value)
+  }
 }
 </script>
 

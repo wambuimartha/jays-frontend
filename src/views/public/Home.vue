@@ -152,11 +152,12 @@
         <v-row>
           <v-col cols="12" md="6">
             <v-card class="jays-card overflow-hidden h-100 d-flex flex-column">
-              <div class="who-img-wrap" style="height: 240px; background-color: var(--color-sage);">
+              <div class="who-img-wrap" style="background-color: var(--color-sage);">
                 <img
                   :src="IMAGES.whoForHosts"
                   alt="Christian guests sharing fellowship in living space"
                   class="w-100 h-100 object-cover"
+                  style="object-position: center 25%;"
                   loading="lazy"
                 />
               </div>
@@ -171,11 +172,12 @@
 
           <v-col cols="12" md="6">
             <v-card class="jays-card overflow-hidden h-100 d-flex flex-column">
-              <div class="who-img-wrap" style="height: 240px; background-color: var(--color-sage);">
+              <div class="who-img-wrap" style="background-color: var(--color-sage);">
                 <img
                   :src="IMAGES.storyChapter4"
-                  alt="Rural Kenyan homestead and farmland at sunrise"
+                  alt="Christian host family sharing a meal together"
                   class="w-100 h-100 object-cover"
+                  style="object-position: center 20%;"
                   loading="lazy"
                 />
               </div>
@@ -227,12 +229,10 @@
     <!-- FOOTER -->
     <footer class="px-4 px-md-8 pb-6 mt-auto">
       <div class="mx-auto" style="max-width: 1200px;">
-        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption" style="color: #FFFFFF;">
-          <div>JAYS Homestays · More Than a Stay. A Shared Life.</div>
-          <div class="d-flex align-center ga-4" style="opacity: 0.9;">
-            <span>hello@jayshomestays.co.ke</span>
-            <span>·</span>
-            <span>WhatsApp +254 7XX XXX XXX</span>
+        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption text-center text-sm-left" style="color: #FFFFFF;">
+          <div>JAYS Homely · More Than a Stay. A Shared Life.</div>
+          <div class="d-flex flex-wrap align-center justify-center ga-2 ga-sm-4" style="opacity: 0.9;">
+            <span>info@jayshomely.com</span>
             <span>·</span>
             <router-link to="/privacy" style="color: #FFFFFF !important;">Privacy</router-link>
             <span>·</span>
@@ -321,6 +321,11 @@ const stayCards = [
   aspect-ratio: 4 / 3;
 }
 
+.who-img-wrap {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
 .object-cover {
   object-fit: cover;
 }
@@ -337,7 +342,7 @@ const stayCards = [
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.25;
+  opacity: 1;
 }
 
 .cta-overlay {
@@ -346,7 +351,7 @@ const stayCards = [
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(41, 76, 64, 0.85);
+  background: linear-gradient(135deg, rgba(26, 52, 42, 0.56) 0%, rgba(26, 52, 42, 0.48) 100%);
 }
 
 .footer-bar {

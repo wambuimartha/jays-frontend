@@ -11,7 +11,7 @@
           <h1 class="font-serif text-h4 text-forest mb-4">{{ pageTitle }}</h1>
 
           <div v-if="isPrivacy" class="text-body-1 text-muted" style="color: #4A4D49; line-height: 1.8;">
-            <p><strong>JAYS Homestays Privacy Notice</strong></p>
+            <p><strong>JAYS Homely Privacy Notice</strong></p>
             <p>
               We take the privacy and confidentiality of our hosts, referees, and community members with the highest degree of stewardship and care. This notice outlines how information is collected, processed, and protected under the Kenya Data Protection Act 2019.
             </p>
@@ -33,9 +33,9 @@
           </div>
 
           <div v-else class="text-body-1 text-muted" style="color: #4A4D49; line-height: 1.8;">
-            <p><strong>JAYS Homestays Platform Terms of Use</strong></p>
+            <p><strong>JAYS Homely Platform Terms of Use</strong></p>
             <p>
-              Participation in the JAYS Homestays network as a host partner is by referral and invitation only. All host partners agree to uphold biblical hospitality, mutual dignity, guest safety, and statutory compliance with Kenyan regulations.
+              Participation in the JAYS Homely network as a host partner is by referral and invitation only. All host partners agree to uphold biblical hospitality, mutual dignity, guest safety, and statutory compliance with Kenyan regulations.
             </p>
             <h3 class="font-serif text-h6 text-forest mt-6 mb-2">1. Platform Services</h3>
             <p>
@@ -57,7 +57,7 @@
     <footer class="px-4 px-md-8 pb-6 mt-auto">
       <div class="mx-auto" style="max-width: 800px;">
         <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption text-white">
-          <div>JAYS Homestays · More Than a Stay. A Shared Life.</div>
+          <div>JAYS Homely · More Than a Stay. A Shared Life.</div>
           <div class="d-flex align-center ga-4 opacity-90">
             <router-link to="/privacy" class="text-white">Privacy</router-link>
             <span>·</span>

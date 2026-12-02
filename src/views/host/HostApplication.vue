@@ -156,7 +156,7 @@
             <h2 class="font-serif text-h5 mb-4">B · Why JAYS</h2>
 
             <div class="mb-4">
-              <div class="text-caption font-weight-medium mb-2" style="color: #6B6F69;">How did you hear about JAYS Homestays?</div>
+              <div class="text-caption font-weight-medium mb-2" style="color: #6B6F69;">How did you hear about JAYS Homely?</div>
               <div class="d-flex flex-wrap ga-2">
                 <v-chip
                   v-for="src in heardFromOptions"
