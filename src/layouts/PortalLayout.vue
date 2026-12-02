@@ -6,7 +6,7 @@
       <div class="pa-4">
         <div class="sidebar-logo-card d-flex flex-column align-center justify-center pa-2">
           <router-link :to="homeRoute" class="d-flex align-center justify-center">
-            <img :src="IMAGES.logo" alt="JAYS Homely" class="sidebar-logo" />
+            <img :src="IMAGES.logo" alt="JAYS Homely" class="sidebar-logo" decoding="async" />
           </router-link>
           <div class="sidebar-portal-badge mt-2 text-caption font-weight-bold">
             {{ isStaff ? 'JAYS Team' : 'Host Portal' }}

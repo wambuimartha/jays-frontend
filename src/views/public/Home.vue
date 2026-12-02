@@ -6,17 +6,19 @@
     <!-- HERO SECTION -->
     <section class="hero-section px-4 px-md-8 pt-4 pb-8">
       <div class="mx-auto" style="max-width: 1200px;">
-        <div class="hero-card position-relative rounded-xl overflow-hidden">
+        <div class="hero-card position-relative rounded-xl overflow-hidden d-flex align-center">
         <!-- Eager hero image with gradient overlay -->
         <img
           :src="IMAGES.homeHero"
           alt="Host warmly welcoming guests at home doorway"
           class="hero-bg-img"
-          loading="eager"
+          width="1672"
+          height="941"
+          fetchpriority="high"
         />
         <div class="hero-gradient-overlay" />
 
-        <div class="hero-content position-relative pa-6 pa-sm-10 pa-md-14 text-white" style="max-width: 540px;">
+        <div class="hero-content position-relative pa-6 pa-sm-10 pa-md-14 text-white text-left" style="max-width: 540px;">
           <h1 class="font-serif text-h3 text-sm-h2 text-md-h1 text-white mb-4 hero-headline" style="color: #FFFFFF !important; line-height: 1.08;">
             More than a stay. A shared life.
           </h1>
@@ -71,7 +73,10 @@
                 :src="card.image"
                 :alt="card.title"
                 class="stay-card-img"
+                width="800"
+                height="534"
                 loading="lazy"
+                decoding="async"
               />
               <div class="stay-card-overlay" />
               <div class="stay-card-content position-absolute bottom-0 left-0 right-0 pa-5 pa-sm-6 text-white">
@@ -95,7 +100,10 @@
                   :src="IMAGES.homeHowItWorks"
                   alt="Host warmly pouring tea for guests"
                   class="w-100 h-100 object-cover"
+                  width="800"
+                  height="450"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             </v-col>
@@ -158,7 +166,10 @@
                   alt="Christian guests sharing fellowship in living space"
                   class="w-100 h-100 object-cover"
                   style="object-position: center 25%;"
+                  width="800"
+                  height="450"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div class="pa-6 flex-grow-1">
@@ -178,7 +189,10 @@
                   alt="Christian host family sharing a meal together"
                   class="w-100 h-100 object-cover"
                   style="object-position: center 20%;"
+                  width="800"
+                  height="534"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div class="pa-6 flex-grow-1">
@@ -201,7 +215,10 @@
             :src="IMAGES.referralBand"
             alt="Family gathered around home table"
             class="cta-bg-img"
+            width="1920"
+            height="1281"
             loading="lazy"
+            decoding="async"
           />
           <div class="cta-overlay" />
 

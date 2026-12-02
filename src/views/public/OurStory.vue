@@ -24,7 +24,10 @@
                 alt="Family and friends preparing meal together in kitchen"
                 class="w-100 h-100 object-cover"
                 style="object-position: center 20%;"
+                width="800"
+                height="450"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           </v-col>
@@ -59,7 +62,7 @@
                   </div>
                   <h3 class="font-serif text-h5 text-forest mb-0">The Name and the Mark</h3>
                 </div>
-                <img :src="IMAGES.logo" alt="JAYS Homely mark" style="height: 44px; width: auto;" />
+                <img :src="IMAGES.logo" alt="JAYS Homely mark" style="height: 44px; width: auto;" loading="lazy" decoding="async" />
               </div>
 
               <p class="text-body-2 text-muted mb-3" style="color: #4A4D49; line-height: 1.7;">
@@ -119,7 +122,10 @@
                 aria-hidden="true"
                 class="position-absolute top-0 left-0 w-100 h-100 object-cover"
                 style="opacity: 0.45; pointer-events: none;"
+                width="800"
+                height="450"
                 loading="lazy"
+                decoding="async"
               />
               <div
                 class="position-absolute top-0 left-0 w-100 h-100"
@@ -177,7 +183,10 @@
             :src="IMAGES.storyChapter3"
             alt="Warm Kenyan hospitality and tea sharing"
             class="position-absolute top-0 left-0 w-100 h-100 object-cover"
+            width="1920"
+            height="1280"
             loading="lazy"
+            decoding="async"
           />
           <div class="story-banner-overlay" />
           <div class="position-relative" style="max-width: 760px; margin: 0 auto;">

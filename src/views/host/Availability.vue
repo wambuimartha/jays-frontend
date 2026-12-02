@@ -59,12 +59,13 @@
             <!-- Legend -->
             <div class="d-flex flex-wrap ga-2 mb-4">
               <span class="legend-pill status-open">Open</span>
+              <span class="legend-pill status-pending">Selected (confirm below)</span>
               <span class="legend-pill status-blocked_host">Blocked by me</span>
               <span class="legend-pill status-blocked_admin">Blocked by JAYS</span>
             </div>
 
             <p class="text-caption mb-4" style="color: #6B6F69; line-height: 1.5;">
-              Update within 24 hours of any change. JAYS can block dates but never opens them for you. Tap dates to select.
+              Update within 24 hours of any change. Tap dates to select them (orange), then complete the readiness checklist below to confirm and open them (green).
             </p>
 
             <div class="d-flex flex-wrap ga-2">
@@ -76,17 +77,6 @@
                 @click="confirmUpToDate"
               >
                 Confirm my calendar is up to date
-              </v-btn>
-
-              <v-btn
-                v-if="selectedDates.length > 0"
-                variant="flat"
-                color="primary"
-                :loading="updatingDates"
-                class="text-none font-weight-medium text-white"
-                @click="openSelectedDates"
-              >
-                Open {{ selectedDates.length }} selected
               </v-btn>
 
               <v-btn
@@ -333,23 +323,6 @@ async function blockSelectedDates() {
   }
 }
 
-async function openSelectedDates() {
-  updatingDates.value = true
-  calFeedback.value = ''
-  try {
-    await http.post('/host/availability', { dates: selectedDates.value, status: 'open' })
-    selectedDates.value = []
-    await fetchAvailability()
-    calFeedbackType.value = 'success'
-    calFeedback.value = 'Selected dates are now open (green).'
-  } catch (err) {
-    calFeedbackType.value = 'error'
-    calFeedback.value = err.response?.data?.message || 'Could not open dates.'
-  } finally {
-    updatingDates.value = false
-  }
-}
-
 async function confirmAndOpenDates() {
   updatingDates.value = true
   calFeedback.value = ''
@@ -413,7 +386,10 @@ async function confirmAndOpenDates() {
 }
 
 .cal-day-cell.selected {
-  outline: 2.5px solid var(--color-forest);
+  background: #E8832A !important;
+  border-color: #C96A18 !important;
+  color: #FFFFFF !important;
+  outline: 2px solid #A85A38;
   outline-offset: 1px;
 }
 
@@ -426,6 +402,11 @@ async function confirmAndOpenDates() {
 
 .legend-pill.status-open {
   background: #4E7A56;
+  color: #FFFFFF;
+}
+
+.legend-pill.status-pending {
+  background: #E8832A;
   color: #FFFFFF;
 }
 

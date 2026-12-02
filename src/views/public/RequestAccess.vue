@@ -207,7 +207,10 @@
                 :src="IMAGES.requestAccessDoor"
                 alt="Warm open doorway inviting guests in"
                 class="w-100 h-100 object-cover"
+                width="800"
+                height="1200"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           </v-col>

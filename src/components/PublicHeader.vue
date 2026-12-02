@@ -6,6 +6,7 @@
           :src="IMAGES.logo"
           alt="JAYS Homely"
           class="header-logo"
+          decoding="async"
         />
       </router-link>
 
