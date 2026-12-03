@@ -108,7 +108,7 @@
                 From discovering our passions to creating a place of belonging.
               </p>
               <p class="text-body-2 mb-0" style="color: #4A4D49; line-height: 1.7; font-size: 15px; max-width: 660px;">
-                JAYS exists to offer hospitality that feels like home, held to professional standards of care, safety and service. We believe hospitality is ministry, stewardship and enterprise combined.
+                JAYS began with a simple belief that some of life's most meaningful moments happen when we open our homes and hearts to others. There is something special about sharing a meal, exchanging stories, discovering new cultures and building friendships that transcend borders.
               </p>
             </v-col>
 
@@ -253,7 +253,7 @@
                   </div>
                 </div>
               <p class="text-body-2 text-muted mb-3" style="color: #4A4D49; line-height: 1.7;">
-                Sometimes, the most meaningful ventures are not born out of a business idea, but out of discovering what truly matters to us.
+                Sometimes, the most meaningful journeys begin with discovering what truly matters to us.
               </p>
               <p class="text-body-2 text-muted mb-3" style="color: #4A4D49; line-height: 1.7;">
                 Over the years, through our travels, ministry engagements and encounters with people from different cultures, we have come to appreciate the extraordinary power of simple hospitality. A welcoming home, a shared meal, a meaningful conversation — ordinary moments that often leave extraordinary impressions.
@@ -366,7 +366,7 @@
                 <div class="mt-6 pt-4 w-100" style="border-top: 1px solid rgba(255, 255, 255, 0.25);">
                   <div class="d-flex align-center justify-center ga-2 text-body-2 font-weight-medium" style="color: #F7C948;">
                     <v-icon size="18" color="#F7C948">mdi-earth</v-icon>
-                    <span>Kenya to Africa — one home, one guest, one friendship at a time.</span>
+                    <span>One home, one guest, one friendship at a time.</span>
                   </div>
                 </div>
               </div>
@@ -412,40 +412,13 @@
             </div>
           </div>
 
-          <v-row dense>
-            <v-col
-              v-for="(val, idx) in valuesList"
-              :key="idx"
-              cols="12"
-              sm="6"
-              md="4"
-              class="pa-2"
-            >
-              <v-card class="pa-4 h-100 text-center d-flex flex-column align-center justify-center position-relative overflow-hidden story-warm-card">
-                <!-- Top-left corner accent -->
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 36 36"
-                  fill="none"
-                  aria-hidden="true"
-                  style="position: absolute; top: 0; left: 0; pointer-events: none;"
-                >
-                  <path d="M0 0H36C18 4 6 16 0 36V0Z" :fill="val.cornerColor" />
-                </svg>
-
-                <v-avatar size="40" :color="val.circleBg" class="mb-2">
-                  <v-icon size="20" color="#0E2F24">{{ val.icon }}</v-icon>
-                </v-avatar>
-                <h3 class="font-serif text-subtitle-2 font-weight-bold mb-1" style="color: #0E2F24;">{{ val.title }}</h3>
-                <p class="text-caption mb-2" style="color: #4A4D49; line-height: 1.45; font-size: 12.5px;">
-                  {{ val.desc }}
-                </p>
-
-                <div style="width: 28px; height: 2px; background: #FF7A00; border-radius: 99px;" />
-              </v-card>
-            </v-col>
-          </v-row>
+          <FeatureCarousel
+            :slides="valuesSlides"
+            mirrored
+            accent="terracotta"
+            :interval-ms="5000"
+            aria-label="What we hold to"
+          />
         </div>
 
         <!-- WHERE WE ARE GOING (BOTTOM BANNER) -->
@@ -486,69 +459,86 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="px-4 px-md-8 pb-6 mt-auto">
-      <div class="mx-auto" style="max-width: 1200px;">
-        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption text-center text-sm-left" style="color: #FFFFFF;">
-          <div>JAYS Homely · More Than a Stay. A Shared Life.</div>
-          <div class="d-flex flex-wrap align-center justify-center ga-2 ga-sm-4" style="opacity: 0.9;">
-            <span>info@jayshomely.com</span>
-            <span>·</span>
-            <router-link to="/privacy" style="color: #FFFFFF !important;">Privacy</router-link>
-            <span>·</span>
-            <router-link to="/terms" style="color: #FFFFFF !important;">Terms</router-link>
-          </div>
-        </div>
-      </div>
-    </footer>
+    <PublicFooter />
   </div>
 </template>
 
 <script setup>
 import PublicHeader from '@/components/PublicHeader.vue'
+import PublicFooter from '@/components/PublicFooter.vue'
+import FeatureCarousel from '@/components/FeatureCarousel.vue'
 import IMAGES from '@/config/images'
 
-const valuesList = [
+const valuesSlides = [
   {
+    id: 'hospitality-dignity',
+    tabLabel: 'Hospitality with dignity',
+    eyebrow: 'Core Value 01',
     title: 'Hospitality with dignity',
-    desc: 'Every guest is treated as family, with respect and boundaries.',
-    icon: 'mdi-account-group-outline',
-    circleBg: '#DCE6D5',
-    cornerColor: '#183B2E',
+    description:
+      'Every guest is treated as family, with genuine warmth, clear respect, and healthy household boundaries.',
+    image: IMAGES.coreValue1,
+    alt: 'Kenyan host warmly welcoming international guests',
+    cutout: true,
+    ctaText: 'Request access',
+    ctaTo: '/request-access',
   },
   {
+    id: 'faith-wisdom',
+    tabLabel: 'Faith with wisdom',
+    eyebrow: 'Core Value 02',
     title: 'Faith with wisdom',
-    desc: 'Christian values, expressed with sensitivity and integrity.',
-    icon: 'mdi-cross',
-    circleBg: '#FCE1C2',
-    cornerColor: '#F58220',
+    description:
+      'Christian values lived out naturally with sensitivity, humility, and integrity in everyday home life.',
+    image: IMAGES.coreValue2,
+    alt: 'Hosts and guests praying and reading scripture together',
+    cutout: true,
+    ctaText: 'Contact our team',
+    ctaTo: '/contact',
   },
   {
+    id: 'stewardship',
+    tabLabel: 'Stewardship',
+    eyebrow: 'Core Value 03',
     title: 'Stewardship',
-    desc: 'Homes, relationships, finances and trust, managed responsibly.',
-    icon: 'mdi-handshake-outline',
-    circleBg: '#DCE6D5',
-    cornerColor: '#183B2E',
+    description:
+      'Homes, relationships, finances, and shared trust managed faithfully and responsibly for the long haul.',
+    image: IMAGES.coreValue3,
+    alt: 'Team stewarding home finances, planning, and resources',
+    cutout: true,
   },
   {
+    id: 'cultural-respect',
+    tabLabel: 'Cultural respect',
+    eyebrow: 'Core Value 04',
     title: 'Cultural respect',
-    desc: 'Host and guest adapt to one another.',
-    icon: 'mdi-web',
-    circleBg: '#FCE1C2',
-    cornerColor: '#F58220',
+    description:
+      'Host and guest adapt to one another with curiosity and grace, celebrating Kenyan culture and global fellowship.',
+    image: IMAGES.coreValue4,
+    alt: 'Kenyan hosts in traditional attire sharing culture with guests',
+    cutout: true,
   },
   {
+    id: 'excellence',
+    tabLabel: 'Excellence',
+    eyebrow: 'Core Value 05',
     title: 'Excellence',
-    desc: 'Cleanliness, safety and professionalism are never optional.',
-    icon: 'mdi-star-outline',
-    circleBg: '#DCE6D5',
-    cornerColor: '#183B2E',
+    description:
+      'Cleanliness, safety, communication, and thoughtful preparation are never optional in a JAYS home.',
+    image: IMAGES.coreValue5,
+    alt: 'JAYS hospitality team upholding cleanliness and safety excellence',
+    cutout: true,
   },
   {
+    id: 'accountability',
+    tabLabel: 'Accountability',
+    eyebrow: 'Core Value 06',
     title: 'Accountability',
-    desc: 'Clear standards, agreements and oversight.',
-    icon: 'mdi-shield-check-outline',
-    circleBg: '#FCE1C2',
-    cornerColor: '#F58220',
+    description:
+      'Clear standards, mutual agreements, and personal oversight ensure both hosts and guests feel protected.',
+    image: IMAGES.coreValue6,
+    alt: 'Team reviewing standards, agreements, and accountability checklists',
+    cutout: true,
   },
 ]
 </script>

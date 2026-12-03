@@ -237,10 +237,7 @@
       </v-container>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="py-4 px-6 text-center text-caption text-muted" style="border-top: 1px solid var(--color-line); color: #6B6F69;">
-      JAYS Homely · More Than a Stay. A Shared Life.
-    </footer>
+    <PublicFooter />
   </div>
 </template>
 
@@ -249,6 +246,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import PublicHeader from '@/components/PublicHeader.vue'
+import PublicFooter from '@/components/PublicFooter.vue'
 import OtpInput from '@/components/OtpInput.vue'
 import PasswordField from '@/components/PasswordField.vue'
 

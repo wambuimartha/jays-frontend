@@ -120,6 +120,12 @@
                     info@jayshomely.com
                   </a>
                 </div>
+                <div class="d-flex align-center ga-3">
+                  <v-icon size="18" color="primary">mdi-phone-outline</v-icon>
+                  <a href="tel:+254780671223" class="text-forest font-weight-bold text-decoration-none">
+                    +254 780 671 223
+                  </a>
+                </div>
                 <div class="d-flex align-center ga-3" style="color: #4A4D49;">
                   <v-icon size="18" color="primary">mdi-map-marker-outline</v-icon>
                   <span>Nairobi, Kenya</span>
@@ -150,21 +156,7 @@
       </div>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="px-4 px-md-8 pb-6 mt-auto">
-      <div class="mx-auto" style="max-width: 1200px;">
-        <div class="footer-bar pa-4 pa-sm-5 rounded-xl d-flex flex-column flex-sm-row align-center justify-space-between ga-3 text-caption text-center text-sm-left" style="color: #FFFFFF;">
-          <div>JAYS Homely · More Than a Stay. A Shared Life.</div>
-          <div class="d-flex flex-wrap align-center justify-center ga-2 ga-sm-4" style="opacity: 0.9;">
-            <span>info@jayshomely.com</span>
-            <span>·</span>
-            <router-link to="/privacy" style="color: #FFFFFF !important;">Privacy</router-link>
-            <span>·</span>
-            <router-link to="/terms" style="color: #FFFFFF !important;">Terms</router-link>
-          </div>
-        </div>
-      </div>
-    </footer>
+    <PublicFooter />
   </div>
 </template>
 
@@ -172,6 +164,7 @@
 import { ref, computed } from 'vue'
 import http from '@/api/http'
 import PublicHeader from '@/components/PublicHeader.vue'
+import PublicFooter from '@/components/PublicFooter.vue'
 import IMAGES from '@/config/images'
 
 const form = ref({
