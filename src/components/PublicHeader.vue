@@ -51,11 +51,10 @@
       <div class="d-flex align-center ga-2 ga-sm-3">
         <v-btn
           to="/login"
-          variant="outlined"
-          color="primary"
+          variant="flat"
           rounded="pill"
           size="small"
-          class="d-none d-sm-inline-flex text-none font-weight-medium px-4 header-btn header-signin-btn"
+          class="d-none d-sm-inline-flex text-none font-weight-semibold px-4 text-white header-btn header-signin-btn"
         >
           Sign in
         </v-btn>
@@ -131,24 +130,21 @@
           <v-btn
             to="/request-access"
             variant="flat"
-            color="secondary"
             rounded="pill"
             block
             size="large"
-            class="text-none font-weight-semibold text-white"
+            class="text-none font-weight-semibold text-white header-request-btn"
             @click="mobileOpen = false"
           >
             Request access
           </v-btn>
           <v-btn
             to="/login"
-            variant="outlined"
-            color="primary"
+            variant="flat"
             rounded="pill"
             block
             size="large"
-            class="text-none font-weight-medium"
-            style="border-color: rgba(41, 76, 64, 0.35); background: rgba(255,255,255,0.75);"
+            class="text-none font-weight-semibold text-white header-signin-btn"
             @click="mobileOpen = false"
           >
             Sign in
@@ -259,9 +255,8 @@ onUnmounted(() => {
 }
 
 .header-signin-btn {
-  border-color: rgba(41, 76, 64, 0.38) !important;
-  background-color: rgba(255, 255, 255, 0.65) !important;
-  color: #294c40 !important;
+  background-color: #294c40 !important;
+  color: #ffffff !important;
 }
 
 .header-request-btn {
@@ -271,14 +266,15 @@ onUnmounted(() => {
 
 @media (hover: hover) {
   .header-signin-btn:hover {
-    background-color: #294c40 !important;
-    border-color: #294c40 !important;
+    background-color: #366353 !important;
     color: #ffffff !important;
+    filter: none !important;
   }
 
   .header-request-btn:hover {
     background: linear-gradient(135deg, #df6e1c 0%, #a85a38 100%) !important;
     color: #ffffff !important;
+    filter: none !important;
   }
 }
 

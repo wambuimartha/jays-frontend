@@ -483,17 +483,31 @@
     </v-card>
 
     <!-- Decline Dialog -->
-    <v-dialog v-model="declineDialog" max-width="480">
+    <v-dialog v-model="declineDialog" max-width="480" @update:model-value="val => { if (!val) declineError = '' }">
       <v-card class="jays-card pa-6">
-        <h3 class="font-serif text-subtitle-1 mb-3">Decline this request?</h3>
+        <h3 class="font-serif text-subtitle-1 mb-1">Decline this request?</h3>
+        <p class="text-body-2 mb-3" style="color: #6B6F69;">
+          You are required to give a reason. This reason will be sent to the applicant by email.
+        </p>
+        <v-alert
+          v-if="declineError"
+          type="error"
+          variant="tonal"
+          density="compact"
+          class="mb-3 text-body-2"
+        >
+          {{ declineError }}
+        </v-alert>
         <v-textarea
           v-model="declineReason"
-          label="Reason for declining"
+          label="Reason for declining (required)"
+          placeholder="Explain why this request cannot be approved at this time..."
           variant="outlined"
           rows="3"
           density="compact"
           class="mb-4"
           hide-details
+          @update:model-value="declineError = ''"
         />
         <div class="d-flex ga-3 justify-end">
           <v-btn variant="text" class="text-none" @click="declineDialog = false">Cancel</v-btn>
@@ -530,6 +544,7 @@ const selectedType = ref(null)
 const personalNote = ref('')
 const declineDialog = ref(false)
 const declineReason = ref('')
+const declineError = ref('')
 const actionLoading = ref(null)
 const actionSuccess = ref('')
 
@@ -623,13 +638,23 @@ async function inviteRequest() {
 }
 
 async function declineRequest() {
+  const trimmed = declineReason.value.trim()
+  if (trimmed.length < 3) {
+    declineError.value = 'A reason is required and will be sent to the applicant.'
+    return
+  }
+
   actionLoading.value = 'decline'
+  declineError.value = ''
   try {
-    await http.post(`/admin/requests/${selectedItem.value.id}/decline`, { reason: declineReason.value })
+    await http.post(`/admin/requests/${selectedItem.value.id}/decline`, { reason: trimmed })
     declineDialog.value = false
-    actionSuccess.value = 'Request declined.'
+    declineReason.value = ''
+    actionSuccess.value = 'Request declined and applicant notified by email.'
     await loadData()
     selectedItem.value = null
+  } catch (err) {
+    declineError.value = err.response?.data?.message || 'Please provide a valid reason for declining.'
   } finally {
     actionLoading.value = null
   }

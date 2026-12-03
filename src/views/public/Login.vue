@@ -370,6 +370,9 @@ onMounted(() => {
   if (route.query.email) {
     email.value = route.query.email
   }
+  if (route.query.reason === 'timeout') {
+    infoMessage.value = 'You were signed out because you were away for a while. Please sign in again.'
+  }
 })
 
 onUnmounted(() => {
