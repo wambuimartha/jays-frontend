@@ -272,22 +272,61 @@
             </button>
           </div>
 
-          <div v-if="selectedInspectorDay" class="pa-3 rounded-lg mb-3 d-flex align-center justify-space-between flex-wrap ga-2" style="background: #FAF6EE; border: 1px solid #E4DCCD;">
-            <div class="text-body-2">
-              <strong>{{ selectedInspectorDay.date }}</strong>:
-              <span class="text-capitalize">{{ selectedInspectorDay.status.replace('_', ' ') }}</span>
-              <span v-if="selectedInspectorDay.reason" style="color: #6B6F69;"> — {{ selectedInspectorDay.reason }}</span>
+          <div v-if="selectedInspectorDay" class="pa-3 rounded-lg mb-3" style="background: #FAF6EE; border: 1px solid #E4DCCD;">
+            <div class="d-flex align-center justify-space-between flex-wrap ga-2">
+              <div class="text-body-2">
+                <strong>{{ selectedInspectorDay.date }}</strong>:
+                <span class="text-capitalize">{{ selectedInspectorDay.status.replace('_', ' ') }}</span>
+                <span v-if="selectedInspectorDay.reason" style="color: #6B6F69;"> — {{ selectedInspectorDay.reason }}</span>
+              </div>
+              <v-btn
+                v-if="activeProperty?.user_id"
+                size="x-small"
+                color="#A85A38"
+                variant="flat"
+                class="text-none text-white"
+                @click="prefillBlockFromDay(selectedInspectorDay.date)"
+              >
+                Block from this date
+              </v-btn>
             </div>
-            <v-btn
-              v-if="activeProperty?.user_id"
-              size="x-small"
-              color="#A85A38"
-              variant="flat"
-              class="text-none text-white"
-              @click="prefillBlockFromDay(selectedInspectorDay.date)"
-            >
-              Block from this date
-            </v-btn>
+
+            <div v-if="modalBlockOpen" class="mt-3 pt-3" style="border-top: 1px solid #E4DCCD;">
+              <v-row dense class="mb-2">
+                <v-col cols="6">
+                  <div class="text-caption mb-1" style="color: #6B6F69;">Start Date</div>
+                  <input v-model="modalBlockForm.date_start" type="date" class="date-input" />
+                </v-col>
+                <v-col cols="6">
+                  <div class="text-caption mb-1" style="color: #6B6F69;">End Date</div>
+                  <input v-model="modalBlockForm.date_end" type="date" class="date-input" />
+                </v-col>
+              </v-row>
+              <v-text-field
+                v-model="modalBlockForm.reason"
+                label="Reason for blocking"
+                variant="outlined"
+                density="compact"
+                hide-details
+                class="mb-2"
+              />
+              <v-alert v-if="modalBlockError" type="error" variant="tonal" density="compact" class="mb-2">
+                {{ modalBlockError }}
+              </v-alert>
+              <div class="d-flex justify-end ga-2">
+                <v-btn size="x-small" variant="text" class="text-none" @click="modalBlockOpen = false">Cancel</v-btn>
+                <v-btn
+                  size="x-small"
+                  color="#A85A38"
+                  variant="flat"
+                  class="text-none text-white"
+                  :loading="modalBlocking"
+                  @click="submitModalBlock"
+                >
+                  Confirm Block
+                </v-btn>
+              </div>
+            </div>
           </div>
         </div>
       </v-card>
@@ -313,6 +352,10 @@ const activeProperty = ref(null)
 const inspectorMonth = ref(new Date().toISOString().slice(0, 7))
 const calData = ref(null)
 const selectedInspectorDay = ref(null)
+const modalBlockOpen = ref(false)
+const modalBlocking = ref(false)
+const modalBlockError = ref('')
+const modalBlockForm = ref({ date_start: '', date_end: '', reason: '' })
 
 const rejectNotes = ref({})
 const processingId = ref(null)
@@ -441,6 +484,8 @@ const inspectorDays = computed(() => {
 async function openHostCalendar(prop) {
   activeProperty.value = prop
   selectedInspectorDay.value = null
+  modalBlockOpen.value = false
+  modalBlockError.value = ''
   calModalOpen.value = true
   await loadInspectorCalendar()
 }
@@ -461,16 +506,44 @@ function shiftInspectorMonth(delta) {
   const dt = new Date(y, m - 1 + delta, 1)
   inspectorMonth.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`
   selectedInspectorDay.value = null
+  modalBlockOpen.value = false
   loadInspectorCalendar()
 }
 
 function prefillBlockFromDay(dateStr) {
-  if (activeProperty.value?.user_id) {
-    blockForm.value.host_id = activeProperty.value.user_id
+  modalBlockError.value = ''
+  modalBlockForm.value = {
+    date_start: dateStr,
+    date_end: dateStr,
+    reason: modalBlockForm.value.reason || '',
   }
-  blockForm.value.date_start = dateStr
-  blockForm.value.date_end = dateStr
-  calModalOpen.value = false
+  modalBlockOpen.value = true
+}
+
+async function submitModalBlock() {
+  if (!activeProperty.value?.user_id || !modalBlockForm.value.date_start || !modalBlockForm.value.date_end || !modalBlockForm.value.reason.trim()) {
+    modalBlockError.value = 'Please enter start date, end date, and a reason.'
+    return
+  }
+  modalBlocking.value = true
+  modalBlockError.value = ''
+  try {
+    const res = await http.post('/admin/calendars/block', {
+      host_id: activeProperty.value.user_id,
+      date_start: modalBlockForm.value.date_start,
+      date_end: modalBlockForm.value.date_end,
+      reason: modalBlockForm.value.reason.trim(),
+    })
+    modalBlockOpen.value = false
+    modalBlockForm.value.reason = ''
+    feedbackMsg.value = `Blocked ${res.data.dates_blocked} date(s) for ${activeProperty.value.host_name || 'host'}.`
+    feedbackType.value = 'success'
+    await Promise.all([loadInspectorCalendar(), loadData()])
+  } catch (err) {
+    modalBlockError.value = err.response?.data?.message || 'Could not block dates.'
+  } finally {
+    modalBlocking.value = false
+  }
 }
 
 function formatDate(dateStr) {

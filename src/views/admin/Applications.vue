@@ -143,6 +143,7 @@ const columns = [
   { key: 'submitted', label: 'Submitted', chipBg: '#FFF3CD', chipText: '#856404' },
   { key: 'in_verification', label: 'In Verification', chipBg: '#CCE5FF', chipText: '#004085' },
   { key: 'awaiting_agreement', label: 'Awaiting Agreement', chipBg: '#D4EDDA', chipText: '#155724' },
+  { key: 'agreed', label: 'Agreed', chipBg: '#D1FAE5', chipText: '#065F46' },
   { key: 'conditional', label: 'Conditional', chipBg: '#FFE5D0', chipText: '#8B3A00' },
   { key: 'deferred', label: 'Deferred', chipBg: '#E2E3E5', chipText: '#383D41' },
 ]
