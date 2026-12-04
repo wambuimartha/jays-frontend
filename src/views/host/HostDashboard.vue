@@ -155,11 +155,11 @@
               <div class="d-flex align-center justify-space-between mb-2">
                 <h2 class="font-serif text-h5">Documents</h2>
                 <v-chip size="x-small" color="primary" variant="tonal">
-                  {{ data.documents?.verified || 0 }} / {{ data.documents?.required || 4 }} verified
+                  {{ data.documents?.verified || 0 }} / {{ data.documents?.required || 5 }} verified
                 </v-chip>
               </div>
               <p class="text-body-2 mb-4" style="color: #6B6F69;">
-                Upload your licence, tax, insurance and safety records so JAYS can verify them.
+                Upload your ID/passport, licence, tax, insurance and safety records so JAYS can verify them.
               </p>
             </div>
 
@@ -271,10 +271,10 @@ const nextStep = computed(() => {
       to: '/host/availability',
     }
   }
-  if ((data.value?.documents?.verified || 0) < (data.value?.documents?.required || 4)) {
+  if ((data.value?.documents?.verified || 0) < (data.value?.documents?.required || 5)) {
     return {
       title: 'Keep your compliance records current',
-      subtitle: 'Upload your licence, tax, insurance and safety documents for JAYS verification.',
+      subtitle: 'Upload your ID/passport, licence, tax, insurance and safety documents for JAYS verification.',
       cta: 'Go to documents',
       to: '/host/documents',
     }

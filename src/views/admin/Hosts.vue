@@ -8,10 +8,9 @@
       {{ error }}
     </v-alert>
 
-    <v-row v-else>
-      <!-- LEFT: HOST LIST (5/12) -->
-      <v-col cols="12" md="5">
-        <v-card class="jays-card pa-4">
+    <div v-else>
+      <!-- SCREEN 1: HOST LIST -->
+      <v-card v-if="!selectedHostId" class="jays-card pa-5">
           <v-text-field
             v-model="search"
             placeholder="Search hosts by name or email..."
@@ -79,18 +78,23 @@
             </v-list-item>
           </v-list>
         </v-card>
-      </v-col>
 
-      <!-- RIGHT: HOST DETAIL (7/12) -->
-      <v-col cols="12" md="7">
-        <v-card v-if="!selectedHostId" class="jays-card pa-8 text-center">
-          <v-icon size="40" color="grey">mdi-home-account</v-icon>
-          <p class="text-body-2 mt-2 mb-0" style="color: #6B6F69;">
-            Select a host from the list to view their property, compliance documents, and enforcement options.
-          </p>
-        </v-card>
+      <!-- SCREEN 2: HOST DETAIL (FULL SCREEN WITH BACK BUTTON) -->
+      <div v-else>
+        <div class="mb-4">
+          <v-btn
+            variant="outlined"
+            color="#294C40"
+            size="small"
+            class="text-none font-weight-medium"
+            @click="selectedHostId = null; detail = null"
+          >
+            <v-icon start size="18">mdi-arrow-left</v-icon>
+            Back to Hosts
+          </v-btn>
+        </div>
 
-        <v-card v-else-if="detailLoading" class="jays-card pa-8 d-flex justify-center">
+        <v-card v-if="detailLoading" class="jays-card pa-8 d-flex justify-center">
           <v-progress-circular indeterminate color="primary" />
         </v-card>
 
@@ -575,8 +579,8 @@
             </div>
           </div>
         </v-card>
-      </v-col>
-    </v-row>
+      </div>
+    </div>
 
     <!-- In-app Document Viewer Dialog -->
     <v-dialog v-model="docViewerOpen" max-width="860" @update:model-value="!$event && closeDocViewer()">

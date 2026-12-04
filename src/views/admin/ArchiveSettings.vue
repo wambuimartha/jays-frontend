@@ -13,8 +13,27 @@
         {{ feedbackMsg }}
       </v-alert>
 
-      <v-row>
-        <!-- LEFT COLUMN (7/12) -->
+      <v-tabs v-model="activeTab" color="#294C40" class="mb-4" show-arrows style="border-bottom: 1px solid #E4DCCD;">
+        <v-tab value="settings" class="text-none font-weight-medium">System Settings</v-tab>
+        <v-tab value="reports" class="text-none font-weight-medium">Milestone Reports</v-tab>
+        <v-tab value="agreements" class="text-none font-weight-medium">Agreements &amp; Templates</v-tab>
+        <v-tab value="archive" class="text-none font-weight-medium">
+          Archived Applications
+          <v-chip v-if="archiveList.length" size="x-small" color="#294C40" variant="tonal" class="ml-2">
+            {{ archiveList.length }}
+          </v-chip>
+        </v-tab>
+        <v-tab value="audit" class="text-none font-weight-medium">Audit Log</v-tab>
+        <v-tab value="admins" class="text-none font-weight-medium">
+          Admin Team
+          <v-chip v-if="admins.length" size="x-small" color="#294C40" variant="tonal" class="ml-2">
+            {{ admins.length }}
+          </v-chip>
+        </v-tab>
+      </v-tabs>
+
+      <!-- TAB 1: SYSTEM SETTINGS -->
+      <v-row v-if="activeTab === 'settings'">
         <v-col cols="12" md="7">
           <!-- Platform Settings -->
           <v-card class="jays-card pa-6 mb-4">
@@ -58,7 +77,8 @@
               </v-btn>
             </div>
           </v-card>
-
+        </v-col>
+        <v-col cols="12" md="5">
           <!-- WhatsApp Message Template -->
           <v-card class="jays-card pa-6 mb-4">
             <h2 class="font-serif text-h6 mb-1" style="color: #294C40;">WhatsApp message</h2>
@@ -96,7 +116,12 @@
               </v-btn>
             </div>
           </v-card>
+        </v-col>
+      </v-row>
 
+      <!-- TAB 3: AGREEMENTS & TEMPLATES -->
+      <v-row v-else-if="activeTab === 'agreements'">
+        <v-col cols="12" md="6">
           <!-- Agreement Versions -->
           <v-card class="jays-card pa-6 mb-4">
             <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">Agreement Versions</h2>
@@ -134,7 +159,8 @@
               </div>
             </div>
           </v-card>
-
+        </v-col>
+        <v-col cols="12" md="6">
           <!-- Email Templates -->
           <v-card class="jays-card pa-6 mb-4">
             <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">Email Templates</h2>
@@ -162,9 +188,11 @@
               </v-btn>
             </div>
           </v-card>
+        </v-col>
+      </v-row>
 
-          <!-- Archive Table -->
-          <v-card class="jays-card pa-6">
+      <!-- TAB 4: ARCHIVED APPLICATIONS -->
+      <v-card v-else-if="activeTab === 'archive'" class="jays-card pa-6">
             <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">Archived Applications</h2>
             <div v-if="!archiveList.length" class="text-body-2" style="color: #6B6F69;">
               No archived applications.
@@ -200,12 +228,9 @@
               </tbody>
             </v-table>
           </v-card>
-        </v-col>
 
-        <!-- RIGHT COLUMN: MILESTONE REPORTS & AUDIT LOG (5/12) -->
-        <v-col cols="12" md="5">
-          <!-- Milestone Reports Card -->
-          <v-card class="jays-card pa-5 mb-4">
+      <!-- TAB 2: MILESTONE REPORTS -->
+      <v-card v-else-if="activeTab === 'reports'" class="jays-card pa-6">
             <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
               <h3 class="font-serif text-h6 mb-0" style="color: #294C40;">System Milestone Reports</h3>
               <div class="d-flex ga-1">
@@ -263,8 +288,8 @@
             </div>
           </v-card>
 
-          <!-- User-Friendly Audit Log -->
-          <v-card class="jays-card pa-5">
+      <!-- TAB 5: AUDIT LOG -->
+      <v-card v-else-if="activeTab === 'audit'" class="jays-card pa-6">
             <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Activity &amp; Audit Log</h3>
             <div v-if="!auditLog.length" class="text-body-2" style="color: #6B6F69;">
               No activity recorded yet.
@@ -288,6 +313,108 @@
                 </div>
               </div>
             </div>
+          </v-card>
+
+      <!-- TAB 6: ADMIN TEAM -->
+      <v-row v-else-if="activeTab === 'admins'">
+        <v-col cols="12" md="5">
+          <v-card class="jays-card pa-6">
+            <h2 class="font-serif text-h6 mb-1" style="color: #294C40;">Add an Admin</h2>
+            <p class="text-caption mb-4" style="color: #6B6F69;">
+              Grant another team member full JAYS Admin Portal access. They can sign in immediately using a one-time email code at <code>/login</code>.
+            </p>
+            <form @submit.prevent="addAdmin">
+              <v-text-field
+                v-model="newAdminForm.name"
+                label="Full Name"
+                variant="outlined"
+                density="compact"
+                required
+                class="mb-3"
+              />
+              <v-text-field
+                v-model="newAdminForm.email"
+                label="Email Address"
+                type="email"
+                variant="outlined"
+                density="compact"
+                required
+                class="mb-3"
+              />
+              <v-text-field
+                v-model="newAdminForm.phone"
+                label="Phone Number (optional)"
+                variant="outlined"
+                density="compact"
+                class="mb-4"
+              />
+              <v-btn
+                type="submit"
+                block
+                color="#294C40"
+                class="text-none text-white"
+                :loading="creatingAdmin"
+              >
+                <v-icon start size="18">mdi-account-plus-outline</v-icon>
+                Add Admin
+              </v-btn>
+            </form>
+          </v-card>
+        </v-col>
+
+        <v-col cols="12" md="7">
+          <v-card class="jays-card pa-6">
+            <h2 class="font-serif text-h6 mb-3" style="color: #294C40;">
+              Admin Team ({{ admins.length }})
+            </h2>
+            <div v-if="!admins.length" class="text-body-2" style="color: #6B6F69;">
+              No admin accounts found.
+            </div>
+            <v-table v-else density="comfortable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Last Login</th>
+                  <th>Status</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="adm in admins" :key="adm.id">
+                  <td class="text-body-2 font-weight-medium">
+                    {{ adm.name }}
+                    <span v-if="adm.id === currentUserId" class="text-caption" style="color: #6B6F69;">(You)</span>
+                  </td>
+                  <td class="text-caption">{{ adm.email }}</td>
+                  <td class="text-caption">{{ adm.last_login_at ? formatDateTime(adm.last_login_at) : 'Never' }}</td>
+                  <td>
+                    <v-chip
+                      size="x-small"
+                      :style="adm.status === 'active'
+                        ? { background: '#D4EDDA', color: '#155724' }
+                        : { background: '#F8D7DA', color: '#842029' }"
+                      class="text-capitalize"
+                    >
+                      {{ adm.status }}
+                    </v-chip>
+                  </td>
+                  <td class="text-right">
+                    <v-btn
+                      v-if="adm.id !== currentUserId"
+                      size="x-small"
+                      variant="outlined"
+                      :color="adm.status === 'active' ? 'error' : 'primary'"
+                      class="text-none"
+                      :loading="togglingAdminId === adm.id"
+                      @click="toggleAdminStatus(adm)"
+                    >
+                      {{ adm.status === 'active' ? 'Suspend' : 'Activate' }}
+                    </v-btn>
+                  </td>
+                </tr>
+              </tbody>
+            </v-table>
           </v-card>
         </v-col>
       </v-row>
@@ -360,8 +487,13 @@
 import { ref, computed, onMounted } from 'vue'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import http from '@/api/http'
+import { useAuthStore } from '@/stores/auth'
 import { downloadReportPdf } from '@/utils/exportPdf'
 
+const authStore = useAuthStore()
+const currentUserId = computed(() => authStore.user?.id || null)
+
+const activeTab = ref('settings')
 const loading = ref(true)
 const error = ref('')
 const feedbackMsg = ref('')
@@ -381,6 +513,10 @@ const agreements = ref([])
 const templates = ref([])
 const archiveList = ref([])
 const auditLog = ref([])
+const admins = ref([])
+const newAdminForm = ref({ name: '', email: '', phone: '' })
+const creatingAdmin = ref(false)
+const togglingAdminId = ref(null)
 const reportPeriod = ref('weekly')
 const reportData = ref(null)
 
@@ -426,6 +562,7 @@ async function loadAll() {
     templates.value = res.data.templates || []
     archiveList.value = res.data.archive_list || []
     auditLog.value = res.data.audit_log || []
+    admins.value = res.data.admins || []
     whatsappTemplate.value = waRes.data?.template || ''
     fetchReports()
   } catch (err) {
@@ -639,5 +776,43 @@ function formatDateTime(dateStr) {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+async function addAdmin() {
+  if (!newAdminForm.value.name.trim() || !newAdminForm.value.email.trim()) return
+  creatingAdmin.value = true
+  try {
+    const res = await http.post('/admin/admins', {
+      name: newAdminForm.value.name.trim(),
+      email: newAdminForm.value.email.trim(),
+      phone: newAdminForm.value.phone.trim() || null,
+    })
+    if (res.data?.admin) {
+      admins.value.push(res.data.admin)
+    }
+    newAdminForm.value = { name: '', email: '', phone: '' }
+    feedbackMsg.value = res.data?.message || 'Admin account created.'
+    feedbackType.value = 'success'
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Could not add admin.'
+    feedbackType.value = 'error'
+  } finally {
+    creatingAdmin.value = false
+  }
+}
+
+async function toggleAdminStatus(adm) {
+  togglingAdminId.value = adm.id
+  try {
+    const res = await http.put(`/admin/admins/${adm.id}/status`, {})
+    adm.status = res.data?.admin?.status || (adm.status === 'active' ? 'suspended' : 'active')
+    feedbackMsg.value = res.data?.message || 'Admin status updated.'
+    feedbackType.value = 'success'
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Could not update admin status.'
+    feedbackType.value = 'error'
+  } finally {
+    togglingAdminId.value = null
+  }
 }
 </script>

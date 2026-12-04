@@ -353,13 +353,6 @@
                 :host-name="selectedItem.name"
               />
             </div>
-            <div v-if="selectedItem.host_id" class="mt-4 pt-3" style="border-top: 1px solid #EFEAE0;">
-              <div class="text-caption mb-2" style="color: #6B6F69;">Replied by email? Nudge them on WhatsApp:</div>
-              <WhatsAppNudgeButton
-                :host-id="selectedItem.host_id"
-                :host-name="selectedItem.name"
-              />
-            </div>
           </div>
 
           <!-- INVITATION DETAIL -->

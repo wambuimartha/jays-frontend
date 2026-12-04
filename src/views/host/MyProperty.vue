@@ -18,7 +18,7 @@
               </v-chip>
             </div>
 
-            <!-- Photos strip -->
+            <!-- Photos strip (read-only; photo additions/removals go through Propose changes for admin approval) -->
             <div class="mb-5">
               <div class="d-flex flex-wrap ga-2 align-center">
                 <div
@@ -33,25 +33,11 @@
                     class="w-100 h-100 rounded-lg"
                     style="object-fit: cover;"
                   />
-                  <v-btn
-                    icon="mdi-close"
-                    size="x-small"
-                    color="error"
-                    variant="flat"
-                    class="photo-remove-btn"
-                    @click="removePhoto(photo.id)"
-                  />
                 </div>
-
-                <label v-if="photos.length < 20" class="prop-photo-add d-flex flex-column align-center justify-center cursor-pointer">
-                  <v-progress-circular v-if="uploadingPhoto" indeterminate size="20" color="primary" />
-                  <template v-else>
-                    <v-icon size="20" color="primary">mdi-camera-plus-outline</v-icon>
-                    <span class="text-caption mt-1" style="color: #6B6F69; font-size: 10px;">Add photo</span>
-                  </template>
-                  <input type="file" accept="image/*" class="d-none" @change="handlePhotoUpload" />
-                </label>
               </div>
+              <p class="text-caption mt-2 mb-0" style="color: #6B6F69;">
+                To add or remove property photos, click <strong>Propose changes</strong> so JAYS can review and approve them.
+              </p>
             </div>
 
             <!-- Key-value details table -->
@@ -202,6 +188,44 @@
               </div>
             </div>
 
+            <div v-if="photos.length" class="pa-3 rounded-lg mb-3" style="background: #FAF6EE; border: 1px solid #E4DCCD;">
+              <div class="text-caption font-weight-bold mb-2" style="color: #294C40;">
+                PROPOSE PHOTO REMOVAL (OPTIONAL)
+              </div>
+              <div class="text-caption mb-2" style="color: #6B6F69;">
+                Click any existing photo below to mark it for removal once JAYS approves your request.
+              </div>
+              <div class="d-flex flex-wrap ga-2">
+                <button
+                  v-for="photo in photos"
+                  :key="photo.id"
+                  type="button"
+                  class="position-relative rounded-lg overflow-hidden cursor-pointer pa-0"
+                  style="width: 72px; height: 54px; border: 2px solid transparent;"
+                  :style="{
+                    borderColor: removePhotoIds.includes(photo.id) ? '#B91C1C' : '#E4DCCD',
+                    opacity: removePhotoIds.includes(photo.id) ? 0.65 : 1,
+                  }"
+                  @click="toggleRemovePhoto(photo.id)"
+                >
+                  <img
+                    v-if="photoUrls[photo.id]"
+                    :src="photoUrls[photo.id]"
+                    alt="Property photo"
+                    class="w-100 h-100"
+                    style="object-fit: cover; display: block;"
+                  />
+                  <span
+                    v-if="removePhotoIds.includes(photo.id)"
+                    class="position-absolute top-0 right-0 px-1 text-white font-weight-bold"
+                    style="background: #B91C1C; font-size: 10px;"
+                  >
+                    Remove
+                  </span>
+                </button>
+              </div>
+            </div>
+
             <v-alert v-if="changeError" type="error" variant="tonal" density="compact">
               {{ changeError }}
             </v-alert>
@@ -230,13 +254,13 @@ const property = ref(null)
 const photos = ref([])
 const photoUrls = reactive({})
 const changeRequests = ref([])
-const uploadingPhoto = ref(false)
 
 const changeDialog = ref(false)
 const submittingChange = ref(false)
 const changeError = ref('')
 const changePhotoInput = ref(null)
 const changePhotoFiles = ref([])
+const removePhotoIds = ref([])
 const proposed = reactive({
   name: '',
   city_neighbourhood: '',
@@ -292,11 +316,23 @@ function onChangePhotosSelected(e) {
   changePhotoFiles.value = Array.from(e.target?.files || [])
 }
 
+function toggleRemovePhoto(id) {
+  if (removePhotoIds.value.includes(id)) {
+    removePhotoIds.value = removePhotoIds.value.filter((x) => x !== id)
+  } else {
+    removePhotoIds.value = [...removePhotoIds.value, id]
+  }
+}
+
 async function submitChangeRequest() {
   changeError.value = ''
   submittingChange.value = true
   try {
-    await http.post('/host/property/change-request', { proposed })
+    const payload = { ...proposed }
+    if (removePhotoIds.value.length) {
+      payload.remove_photo_ids = [...removePhotoIds.value]
+    }
+    await http.post('/host/property/change-request', { proposed: payload })
     for (const file of changePhotoFiles.value) {
       const prepared = await compressImageFile(file)
       const formData = new FormData()
@@ -304,6 +340,7 @@ async function submitChangeRequest() {
       await http.post('/host/property/photos', formData)
     }
     changePhotoFiles.value = []
+    removePhotoIds.value = []
     changeDialog.value = false
     await fetchProperty()
   } catch (err) {
@@ -313,35 +350,9 @@ async function submitChangeRequest() {
   }
 }
 
-async function handlePhotoUpload(event) {
-  const file = event.target.files?.[0]
-  if (!file) return
-  uploadingPhoto.value = true
-  try {
-    const prepared = await compressImageFile(file)
-    const formData = new FormData()
-    formData.append('photo', prepared)
-    const res = await http.post('/host/property/photos', formData)
-    photos.value.push(res.data.photo)
-    loadPhotoPreview(res.data.photo.id)
-  } finally {
-    uploadingPhoto.value = false
-    event.target.value = ''
-  }
-}
-
-async function removePhoto(id) {
-  await http.delete(`/host/property/photos/${id}`)
-  photos.value = photos.value.filter((p) => p.id !== id)
-  if (photoUrls[id]) {
-    URL.revokeObjectURL(photoUrls[id])
-    delete photoUrls[id]
-  }
-}
-
 function formatProposedSummary(data) {
   if (!data || typeof data !== 'object') return 'Property update'
-  const keys = Object.keys(data).map((k) => k.replace('_', ' '))
+  const keys = Object.keys(data).map((k) => k.replace(/_/g, ' '))
   return keys.join(', ')
 }
 </script>

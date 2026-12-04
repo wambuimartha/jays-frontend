@@ -13,10 +13,23 @@
         {{ feedbackMsg }}
       </v-alert>
 
-      <v-row>
-        <!-- LEFT: PENDING CHANGE REQUESTS (7/12) -->
-        <v-col cols="12" md="7">
-          <v-card class="jays-card pa-6">
+      <v-tabs v-model="activeTab" color="#294C40" class="mb-4" style="border-bottom: 1px solid #E4DCCD;">
+        <v-tab value="changes" class="text-none font-weight-medium">
+          Pending Change Requests
+          <v-chip size="x-small" color="#294C40" variant="tonal" class="ml-2">
+            {{ pendingChanges.length }}
+          </v-chip>
+        </v-tab>
+        <v-tab value="calendars" class="text-none font-weight-medium">
+          Calendar Status
+          <v-chip size="x-small" color="#294C40" variant="tonal" class="ml-2">
+            {{ calendarStatus.length }}
+          </v-chip>
+        </v-tab>
+      </v-tabs>
+
+      <!-- TAB 1: PENDING CHANGE REQUESTS -->
+      <v-card v-if="activeTab === 'changes'" class="jays-card pa-6">
             <h2 class="font-serif text-h6 mb-4" style="color: #294C40;">
               Pending Change Requests ({{ pendingChanges.length }})
             </h2>
@@ -92,10 +105,10 @@
               </div>
             </div>
           </v-card>
-        </v-col>
 
-        <!-- RIGHT: CALENDARS & ADMIN BLOCKING (5/12) -->
-        <v-col cols="12" md="5">
+      <!-- TAB 2: CALENDARS & ADMIN BLOCKING -->
+      <v-row v-else>
+        <v-col cols="12" md="8">
           <!-- Calendar Status (Interactive) -->
           <v-card class="jays-card pa-5 mb-4">
             <div class="d-flex align-center justify-space-between mb-3">
@@ -153,7 +166,8 @@
               </tbody>
             </v-table>
           </v-card>
-
+        </v-col>
+        <v-col cols="12" md="4">
           <!-- Block Dates Form -->
           <v-card class="jays-card pa-5">
             <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Block Dates for Host</h3>
@@ -286,6 +300,7 @@ import { ref, computed, onMounted } from 'vue'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import http from '@/api/http'
 
+const activeTab = ref('changes')
 const loading = ref(true)
 const error = ref('')
 const pendingChanges = ref([])
