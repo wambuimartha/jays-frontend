@@ -96,9 +96,19 @@
 
         <!-- RIGHT: CALENDARS & ADMIN BLOCKING (5/12) -->
         <v-col cols="12" md="5">
-          <!-- Calendar Status -->
+          <!-- Calendar Status (Interactive) -->
           <v-card class="jays-card pa-5 mb-4">
-            <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Calendar Status</h3>
+            <div class="d-flex align-center justify-space-between mb-3">
+              <div>
+                <h3 class="font-serif text-h6 mb-0" style="color: #294C40;">Calendar Status</h3>
+                <p class="text-caption mb-0" style="color: #6B6F69;">
+                  Click any property to inspect open &amp; blocked dates.
+                </p>
+              </div>
+              <v-chip size="x-small" color="primary" variant="tonal">
+                {{ calendarStatus.length }} homes
+              </v-chip>
+            </div>
             <div v-if="!calendarStatus.length" class="text-body-2" style="color: #6B6F69;">
               No properties yet.
             </div>
@@ -106,13 +116,26 @@
               <thead>
                 <tr>
                   <th>Property</th>
+                  <th>Open / Blocked</th>
                   <th>Confirmed</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="c in calendarStatus" :key="c.id">
-                  <td class="text-caption font-weight-medium">{{ c.name || c.host_name || 'Unnamed Property' }}</td>
+                <tr
+                  v-for="c in calendarStatus"
+                  :key="c.id"
+                  class="cursor-pointer cal-status-row"
+                  @click="openHostCalendar(c)"
+                >
+                  <td class="text-caption font-weight-bold" style="color: #294C40;">
+                    {{ c.name || c.host_name || 'Unnamed Property' }}
+                  </td>
+                  <td class="text-caption">
+                    <span class="font-weight-bold" style="color: #2E7D32;">{{ c.open_days_count ?? 0 }}</span>
+                    <span style="color: #9A9E96;"> / </span>
+                    <span class="font-weight-bold" style="color: #C62828;">{{ c.blocked_days_count ?? 0 }}</span>
+                  </td>
                   <td class="text-caption" style="color: #6B6F69;">
                     {{ c.last_calendar_confirmed_at ? formatDate(c.last_calendar_confirmed_at) : 'Never' }}
                   </td>
@@ -182,11 +205,84 @@
         </v-col>
       </v-row>
     </div>
+
+    <!-- Interactive Host Calendar Inspector Dialog -->
+    <v-dialog v-model="calModalOpen" max-width="640">
+      <v-card class="jays-card pa-5">
+        <div class="d-flex align-center justify-space-between mb-3">
+          <div>
+            <h3 class="font-serif text-h6 mb-0" style="color: #294C40;">
+              {{ activeProperty?.name || 'Host Calendar' }}
+            </h3>
+            <div class="text-caption" style="color: #6B6F69;">
+              Host: {{ activeProperty?.host_name || '—' }} ·
+              Last confirmed: {{ calData?.last_confirmed_at ? formatDate(calData.last_confirmed_at) : 'Never' }}
+            </div>
+          </div>
+          <v-btn icon="mdi-close" variant="text" size="small" @click="calModalOpen = false" />
+        </div>
+
+        <div class="d-flex align-center justify-space-between mb-3">
+          <div class="d-flex align-center ga-2">
+            <v-btn icon="mdi-chevron-left" size="small" variant="outlined" @click="shiftInspectorMonth(-1)" />
+            <span class="font-serif text-subtitle-1 font-weight-bold" style="color: #294C40;">
+              {{ inspectorMonthLabel }}
+            </span>
+            <v-btn icon="mdi-chevron-right" size="small" variant="outlined" @click="shiftInspectorMonth(1)" />
+          </div>
+          <div v-if="calData?.counts" class="d-flex ga-2 flex-wrap">
+            <v-chip size="x-small" color="success" variant="flat">{{ calData.counts.open }} Open</v-chip>
+            <v-chip size="x-small" color="error" variant="flat">{{ calData.counts.blocked_host }} Host Blocked</v-chip>
+            <v-chip size="x-small" color="#294C40" variant="flat" class="text-white">{{ calData.counts.blocked_admin }} JAYS Blocked</v-chip>
+          </div>
+        </div>
+
+        <div v-if="calLoading" class="d-flex justify-center py-8">
+          <v-progress-circular indeterminate color="primary" />
+        </div>
+        <div v-else>
+          <div class="admin-cal-grid mb-3">
+            <div v-for="w in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']" :key="w" class="text-center text-caption font-weight-bold" style="color: #6B6F69;">
+              {{ w }}
+            </div>
+            <div v-for="b in inspectorLeadingBlanks" :key="`b-${b}`" />
+            <button
+              v-for="day in inspectorDays"
+              :key="day.date"
+              type="button"
+              class="admin-cal-cell"
+              :class="`status-${day.status}`"
+              @click="selectedInspectorDay = day"
+            >
+              {{ day.dayNum }}
+            </button>
+          </div>
+
+          <div v-if="selectedInspectorDay" class="pa-3 rounded-lg mb-3 d-flex align-center justify-space-between flex-wrap ga-2" style="background: #FAF6EE; border: 1px solid #E4DCCD;">
+            <div class="text-body-2">
+              <strong>{{ selectedInspectorDay.date }}</strong>:
+              <span class="text-capitalize">{{ selectedInspectorDay.status.replace('_', ' ') }}</span>
+              <span v-if="selectedInspectorDay.reason" style="color: #6B6F69;"> — {{ selectedInspectorDay.reason }}</span>
+            </div>
+            <v-btn
+              v-if="activeProperty?.user_id"
+              size="x-small"
+              color="#A85A38"
+              variant="flat"
+              class="text-none text-white"
+              @click="prefillBlockFromDay(selectedInspectorDay.date)"
+            >
+              Block from this date
+            </v-btn>
+          </div>
+        </div>
+      </v-card>
+    </v-dialog>
   </PortalLayout>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import http from '@/api/http'
 
@@ -195,6 +291,13 @@ const error = ref('')
 const pendingChanges = ref([])
 const calendarStatus = ref([])
 const hosts = ref([])
+
+const calModalOpen = ref(false)
+const calLoading = ref(false)
+const activeProperty = ref(null)
+const inspectorMonth = ref(new Date().toISOString().slice(0, 7))
+const calData = ref(null)
+const selectedInspectorDay = ref(null)
 
 const rejectNotes = ref({})
 const processingId = ref(null)
@@ -291,6 +394,70 @@ function formatVal(val) {
   return String(val ?? '—')
 }
 
+const inspectorMonthLabel = computed(() => {
+  const [y, m] = inspectorMonth.value.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+})
+
+const inspectorLeadingBlanks = computed(() => {
+  const [y, m] = inspectorMonth.value.split('-').map(Number)
+  const day = new Date(y, m - 1, 1).getDay()
+  return day === 0 ? 6 : day - 1
+})
+
+const inspectorDays = computed(() => {
+  const [y, m] = inspectorMonth.value.split('-').map(Number)
+  const total = new Date(y, m, 0).getDate()
+  const cal = calData.value?.calendar || {}
+  const reasons = calData.value?.reasons || {}
+  const res = []
+  for (let d = 1; d <= total; d++) {
+    const date = `${inspectorMonth.value}-${String(d).padStart(2, '0')}`
+    res.push({
+      date,
+      dayNum: d,
+      status: cal[date] || 'closed',
+      reason: reasons[date] || '',
+    })
+  }
+  return res
+})
+
+async function openHostCalendar(prop) {
+  activeProperty.value = prop
+  selectedInspectorDay.value = null
+  calModalOpen.value = true
+  await loadInspectorCalendar()
+}
+
+async function loadInspectorCalendar() {
+  if (!activeProperty.value?.id) return
+  calLoading.value = true
+  try {
+    const res = await http.get(`/admin/calendars/${activeProperty.value.id}?month=${inspectorMonth.value}`)
+    calData.value = res.data
+  } finally {
+    calLoading.value = false
+  }
+}
+
+function shiftInspectorMonth(delta) {
+  const [y, m] = inspectorMonth.value.split('-').map(Number)
+  const dt = new Date(y, m - 1 + delta, 1)
+  inspectorMonth.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`
+  selectedInspectorDay.value = null
+  loadInspectorCalendar()
+}
+
+function prefillBlockFromDay(dateStr) {
+  if (activeProperty.value?.user_id) {
+    blockForm.value.host_id = activeProperty.value.user_id
+  }
+  blockForm.value.date_start = dateStr
+  blockForm.value.date_end = dateStr
+  calModalOpen.value = false
+}
+
 function formatDate(dateStr) {
   if (!dateStr) return '—'
   return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
@@ -305,5 +472,47 @@ function formatDate(dateStr) {
   border-radius: 6px;
   background: #FFFFFF;
   font-size: 0.875rem;
+}
+
+.cal-status-row:hover {
+  background-color: #FAF6EE;
+}
+
+.admin-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.admin-cal-cell {
+  height: 38px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid #E4DCCD;
+  cursor: pointer;
+}
+
+.admin-cal-cell.status-open {
+  background: #4E7A56;
+  border-color: #3E6445;
+  color: #FFFFFF;
+}
+
+.admin-cal-cell.status-blocked_host {
+  background: #D93829;
+  border-color: #B02A1E;
+  color: #FFFFFF;
+}
+
+.admin-cal-cell.status-blocked_admin {
+  background: #294C40;
+  border-color: #1E372E;
+  color: #FFFFFF;
+}
+
+.admin-cal-cell.status-closed {
+  background: #F5F2EB;
+  color: #6B6F69;
 }
 </style>

@@ -187,7 +187,7 @@
             <h2 class="font-serif text-h6 text-forest mt-6 mb-2">5. Intellectual property</h2>
             <p>
               Website content, including text, logos, graphics, images and software, belongs to JAYS, MAPPS Missions Foundation
-              or the respective rights holders. Personal, non-commercial use is permitted. Reproduction, modification or distribution
+              or the respective rights holders. Reproduction, modification or distribution
               requires prior permission from the relevant rights holder, except as permitted by law.
             </p>
 

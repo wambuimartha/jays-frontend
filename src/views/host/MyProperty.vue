@@ -113,19 +113,22 @@
               <div
                 v-for="cr in changeRequests"
                 :key="cr.id"
-                class="pa-3 rounded-lg"
-                style="border: 1px solid var(--color-line); background: #FAF6EE;"
+                class="pa-4 rounded-xl"
+                :style="{
+                  border: '1px solid #E4DCCD',
+                  borderLeft: `4px solid ${cr.status === 'approved' ? '#294C40' : cr.status === 'rejected' ? '#C62828' : '#E8832A'}`,
+                  background: '#FAF6EE',
+                }"
               >
-                <div class="d-flex align-center justify-space-between ga-2 mb-1">
-                  <span class="text-body-2 font-weight-bold text-capitalize">
+                <div class="d-flex align-start justify-space-between ga-3 mb-2">
+                  <span class="text-body-2 font-weight-bold text-capitalize" style="color: #294C40; line-height: 1.4;">
                     {{ formatProposedSummary(cr.proposed_data) }}
                   </span>
                   <v-chip
-                    size="x-small"
-                    :class="cr.status === 'pending' ? 'chip-warning' : ''"
-                    :color="cr.status === 'approved' ? 'primary' : (cr.status === 'rejected' ? 'error' : undefined)"
-                    :variant="cr.status === 'pending' ? 'flat' : 'tonal'"
-                    class="font-weight-medium"
+                    size="small"
+                    :color="cr.status === 'approved' ? 'success' : (cr.status === 'rejected' ? 'error' : 'warning')"
+                    variant="flat"
+                    class="font-weight-bold text-capitalize flex-shrink-0"
                   >
                     {{ cr.status === 'pending' ? 'Pending review' : cr.status }}
                   </v-chip>
@@ -182,6 +185,23 @@
               <textarea id="prop-desc" v-model="proposed.description" rows="3" class="labelled-box-input" />
             </div>
 
+            <div class="pa-3 rounded-lg mb-3" style="background: #FAF6EE; border: 1px dashed #C8C1B4;">
+              <div class="text-caption font-weight-bold mb-2" style="color: #294C40;">
+                ADD NEW PROPERTY PHOTO(S) (OPTIONAL)
+              </div>
+              <input
+                ref="changePhotoInput"
+                type="file"
+                accept="image/*"
+                multiple
+                class="text-caption"
+                @change="onChangePhotosSelected"
+              />
+              <div v-if="changePhotoFiles.length" class="text-caption mt-1" style="color: #6B6F69;">
+                {{ changePhotoFiles.length }} photo(s) selected to upload
+              </div>
+            </div>
+
             <v-alert v-if="changeError" type="error" variant="tonal" density="compact">
               {{ changeError }}
             </v-alert>
@@ -203,6 +223,7 @@
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import http from '@/api/http'
+import { compressImageFile } from '@/utils/imageCompress'
 
 const loading = ref(true)
 const property = ref(null)
@@ -214,6 +235,8 @@ const uploadingPhoto = ref(false)
 const changeDialog = ref(false)
 const submittingChange = ref(false)
 const changeError = ref('')
+const changePhotoInput = ref(null)
+const changePhotoFiles = ref([])
 const proposed = reactive({
   name: '',
   city_neighbourhood: '',
@@ -259,8 +282,14 @@ function openChangeDialog() {
   proposed.property_type = property.value.property_type || ''
   proposed.bathrooms = property.value.bathrooms || 1
   proposed.description = property.value.description || ''
+  changePhotoFiles.value = []
+  if (changePhotoInput.value) changePhotoInput.value.value = ''
   changeError.value = ''
   changeDialog.value = true
+}
+
+function onChangePhotosSelected(e) {
+  changePhotoFiles.value = Array.from(e.target?.files || [])
 }
 
 async function submitChangeRequest() {
@@ -268,6 +297,13 @@ async function submitChangeRequest() {
   submittingChange.value = true
   try {
     await http.post('/host/property/change-request', { proposed })
+    for (const file of changePhotoFiles.value) {
+      const prepared = await compressImageFile(file)
+      const formData = new FormData()
+      formData.append('photo', prepared)
+      await http.post('/host/property/photos', formData)
+    }
+    changePhotoFiles.value = []
     changeDialog.value = false
     await fetchProperty()
   } catch (err) {
@@ -282,8 +318,9 @@ async function handlePhotoUpload(event) {
   if (!file) return
   uploadingPhoto.value = true
   try {
+    const prepared = await compressImageFile(file)
     const formData = new FormData()
-    formData.append('photo', file)
+    formData.append('photo', prepared)
     const res = await http.post('/host/property/photos', formData)
     photos.value.push(res.data.photo)
     loadPhotoPreview(res.data.photo.id)

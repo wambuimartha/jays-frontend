@@ -9,30 +9,53 @@
     </v-alert>
 
     <div v-else>
-      <div class="d-flex align-center justify-space-between mb-4">
+      <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-4">
         <p class="text-body-2 mb-0" style="color: #6B6F69;">
           Click any application card to review answers, verify references, score, and record a decision.
         </p>
-        <v-btn variant="outlined" size="small" color="primary" class="text-none" @click="loadApplications">
-          <v-icon start size="16">mdi-refresh</v-icon>
-          Refresh
-        </v-btn>
+        <div class="d-flex align-center ga-2 flex-wrap">
+          <v-chip
+            size="small"
+            :variant="stageFilter === 'all' ? 'flat' : 'outlined'"
+            :color="stageFilter === 'all' ? '#294C40' : undefined"
+            class="cursor-pointer"
+            @click="stageFilter = 'all'"
+          >
+            All Stages
+          </v-chip>
+          <v-chip
+            v-for="col in columns"
+            :key="`flt-${col.key}`"
+            size="small"
+            :variant="stageFilter === col.key ? 'flat' : 'outlined'"
+            :color="stageFilter === col.key ? '#294C40' : undefined"
+            class="cursor-pointer"
+            @click="stageFilter = col.key"
+          >
+            {{ col.label }} ({{ (applicationsByStatus[col.key] || []).length }})
+          </v-chip>
+          <v-btn variant="outlined" size="small" color="primary" class="text-none" @click="loadApplications">
+            <v-icon start size="16">mdi-refresh</v-icon>
+            Refresh
+          </v-btn>
+        </div>
       </div>
 
-      <div class="kanban-scroll d-flex ga-4 pb-4" style="overflow-x: auto;">
-        <div
-          v-for="col in columns"
+      <v-row>
+        <v-col
+          v-for="col in visibleColumns"
           :key="col.key"
-          class="kanban-col flex-shrink-0"
-          style="width: 270px;"
+          cols="12"
+          sm="6"
+          lg="4"
         >
-          <v-card class="jays-card pa-3" style="background: #FBF8F3;">
-            <div class="d-flex align-center justify-space-between mb-3 px-1">
-              <span class="font-serif font-weight-bold text-subtitle-2" style="color: #294C40;">
+          <v-card class="jays-card pa-4 h-100" style="background: #FBF8F3; border-top: 3px solid;" :style="{ borderTopColor: col.chipText }">
+            <div class="d-flex align-center justify-space-between mb-3">
+              <span class="font-serif font-weight-bold text-subtitle-1" style="color: #294C40;">
                 {{ col.label }}
               </span>
               <v-chip
-                size="x-small"
+                size="small"
                 :style="{ background: col.chipBg, color: col.chipText }"
                 class="font-weight-bold"
               >
@@ -43,31 +66,38 @@
             <div
               v-if="!(applicationsByStatus[col.key] || []).length"
               class="text-caption text-center py-6"
-              style="color: #9A9E96; border: 1px dashed #DFD8CA; border-radius: 8px;"
+              style="color: #9A9E96; border: 1px dashed #DFD8CA; border-radius: 10px;"
             >
-              No applications
+              No applications in this stage
             </div>
 
-            <div class="d-flex flex-column ga-2" style="max-height: 70vh; overflow-y: auto;">
+            <div class="d-flex flex-column ga-3" style="max-height: 62vh; overflow-y: auto;">
               <v-card
                 v-for="app in applicationsByStatus[col.key] || []"
                 :key="app.id"
-                class="pa-3 cursor-pointer"
+                class="pa-3 cursor-pointer jays-card-interactive"
                 elevation="0"
-                style="background: #FFFFFF; border: 1px solid #E4DCCD; border-radius: 10px;"
+                style="background: #FFFFFF; border: 1px solid #E4DCCD; border-radius: 12px;"
                 @click="router.push(`/admin/applications/${app.id}`)"
               >
-                <div class="font-weight-bold text-body-2 mb-1" style="color: #2D302D;">
-                  {{ app.user?.name || 'Applicant #' + app.id }}
-                </div>
-                <div class="text-caption mb-2" style="color: #6B6F69;">
-                  {{ app.user?.city || 'Kenya' }} · {{ formatDate(app.submitted_at) }}
+                <div class="d-flex align-center ga-3 mb-2">
+                  <v-avatar size="34" color="#294C40" class="text-white font-weight-bold text-caption">
+                    {{ getInitials(app.user?.name) }}
+                  </v-avatar>
+                  <div style="min-width: 0;">
+                    <div class="font-weight-bold text-body-2 text-truncate" style="color: #2D302D;">
+                      {{ app.user?.name || 'Applicant #' + app.id }}
+                    </div>
+                    <div class="text-caption text-truncate" style="color: #6B6F69;">
+                      {{ app.user?.city || 'Kenya' }} · {{ formatDate(app.submitted_at) }}
+                    </div>
+                  </div>
                 </div>
                 <div class="d-flex align-center ga-1 flex-wrap">
                   <v-chip
                     size="x-small"
                     :style="scoreStyle(app.evaluation?.total_score)"
-                    class="font-weight-medium"
+                    class="font-weight-bold"
                   >
                     {{ app.evaluation?.total_score != null ? `${app.evaluation.total_score}/30` : 'Not scored' }}
                   </v-chip>
@@ -90,14 +120,14 @@
               </v-card>
             </div>
           </v-card>
-        </div>
-      </div>
+        </v-col>
+      </v-row>
     </div>
   </PortalLayout>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import WhatsAppNudgeButton from '@/components/WhatsAppNudgeButton.vue'
@@ -107,6 +137,7 @@ const router = useRouter()
 const loading = ref(true)
 const error = ref('')
 const applicationsByStatus = ref({})
+const stageFilter = ref('all')
 
 const columns = [
   { key: 'submitted', label: 'Submitted', chipBg: '#FFF3CD', chipText: '#856404' },
@@ -115,6 +146,21 @@ const columns = [
   { key: 'conditional', label: 'Conditional', chipBg: '#FFE5D0', chipText: '#8B3A00' },
   { key: 'deferred', label: 'Deferred', chipBg: '#E2E3E5', chipText: '#383D41' },
 ]
+
+const visibleColumns = computed(() => {
+  if (stageFilter.value === 'all') return columns
+  return columns.filter((c) => c.key === stageFilter.value)
+})
+
+function getInitials(name) {
+  if (!name) return 'H'
+  return String(name)
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'H'
+}
 
 async function loadApplications() {
   loading.value = true

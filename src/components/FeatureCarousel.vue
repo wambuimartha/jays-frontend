@@ -236,7 +236,7 @@ const props = defineProps({
   },
   intervalMs: {
     type: Number,
-    default: 4500,
+    default: 6500,
   },
   ariaLabel: {
     type: String,
@@ -772,12 +772,13 @@ onUnmounted(() => {
   min-height: 44px;
   padding: 8px 18px;
   border-radius: 999px;
-  background-color: rgba(41, 76, 64, 0.1);
+  background: linear-gradient(135deg, #294c40 0%, #1e372e 100%);
   font-size: 14.5px;
   font-weight: 600;
-  color: #294c40;
+  color: #ffffff;
   text-decoration: none;
-  transition: background-color 0.22s ease, color 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease;
+  box-shadow: 0 4px 12px rgba(41, 76, 64, 0.22);
+  transition: background 0.22s ease, background-color 0.22s ease, color 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease;
 }
 
 .fc-cta-chevron {
@@ -786,10 +787,10 @@ onUnmounted(() => {
 
 @media (hover: hover) {
   .fc-cta-link:hover {
-    background: linear-gradient(135deg, #294c40 0%, #366353 100%);
+    background: linear-gradient(135deg, #366353 0%, #294c40 100%);
     color: #ffffff;
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(41, 76, 64, 0.24);
+    box-shadow: 0 6px 16px rgba(41, 76, 64, 0.3);
   }
 
   .fc-cta-link:hover .fc-cta-chevron {
@@ -894,19 +895,21 @@ onUnmounted(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(41, 76, 64, 0.22);
-  background: #e4ece0;
-  color: #294c40;
+  border: 1px solid #1e372e;
+  background: #294c40;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 3px 10px rgba(41, 76, 64, 0.2);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 @media (hover: hover) {
   .fc-pause-btn:hover {
-    background-color: #294c40;
+    background-color: #366353;
+    border-color: #366353;
     color: #ffffff;
     transform: scale(1.05);
   }
@@ -926,14 +929,14 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .fc-arrow-prev {
-  background: #e4ece0;
-  color: #294c40;
-  border: 1px solid rgba(41, 76, 64, 0.24);
-  box-shadow: 0 4px 12px rgba(41, 76, 64, 0.08);
+  background: linear-gradient(135deg, #294c40 0%, #1e372e 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 6px 16px rgba(41, 76, 64, 0.24);
 }
 
 .fc-arrow-next {
@@ -945,8 +948,7 @@ onUnmounted(() => {
 
 @media (hover: hover) {
   .fc-arrow-prev:hover {
-    background-color: #294c40;
-    border-color: #294c40;
+    background: linear-gradient(135deg, #366353 0%, #294c40 100%);
     color: #ffffff;
     transform: translateY(-2px);
   }

@@ -63,7 +63,13 @@ export const IMAGES = {
   homeHowItWorks: '/images/05-home-how-it-works-host-pouring-tea.webp',
   storyMain: '/images/06-story-group-cooking-in-kitchen.webp',
   requestAccessDoor: '/images/07-request-access-warm-open-front-door.webp',
-  contactTea: '/images/08-contact-hands-pouring-tea.webp',
+  contactTea: '/images/Warm-Tea-Pouring-Ritual.webp',
+
+  // Our Story Illustrations & Logo Symbolism
+  storyBeganIllustration: '/images/story-began-illustration.webp',
+  storyIconJay: '/images/story-icon-jay.webp',
+  storyIconSun: '/images/story-icon-sun.webp',
+  storyIconRoof: '/images/story-icon-roof.webp',
 
   // Our Story Chapters
   storyChapter1: '/images/15-spare-craft-beaded-bracelets-wrists-together.webp',

@@ -7,9 +7,9 @@
     <div v-else class="documents-page">
       <h1 class="font-serif text-h4 mb-4">Compliance documents</h1>
 
-      <!-- 4 Category Upload Cards -->
+      <!-- Category Upload Cards -->
       <v-row class="mb-5">
-        <v-col v-for="cat in categories" :key="cat.type" cols="12" sm="6" md="3">
+        <v-col v-for="cat in categories" :key="cat.type" cols="12" sm="6" md="4">
           <v-card class="jays-card pa-5 h-100 d-flex flex-column justify-space-between">
             <div>
               <h2 class="font-serif text-h6 mb-1">{{ cat.title }}</h2>
@@ -228,6 +228,7 @@ const uploading = ref(false)
 const uploadError = ref('')
 
 const categories = [
+  { type: 'id_passport', title: 'ID / Passport', subtitle: 'National ID or Passport copy' },
   { type: 'licence', title: 'Licence', subtitle: 'Business, trade or home-stay licence' },
   { type: 'tax_records', title: 'Tax records', subtitle: 'KRA compliance records' },
   { type: 'insurance', title: 'Insurance', subtitle: 'Property or liability cover' },

@@ -202,27 +202,89 @@
           </v-card>
         </v-col>
 
-        <!-- RIGHT COLUMN: AUDIT LOG (5/12) -->
+        <!-- RIGHT COLUMN: MILESTONE REPORTS & AUDIT LOG (5/12) -->
         <v-col cols="12" md="5">
-          <v-card class="jays-card pa-5">
-            <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Audit Log (last 50)</h3>
-            <div v-if="!auditLog.length" class="text-body-2" style="color: #6B6F69;">
-              No audit events recorded yet.
+          <!-- Milestone Reports Card -->
+          <v-card class="jays-card pa-5 mb-4">
+            <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
+              <h3 class="font-serif text-h6 mb-0" style="color: #294C40;">System Milestone Reports</h3>
+              <div class="d-flex ga-1">
+                <v-chip
+                  v-for="p in ['daily', 'weekly', 'monthly']"
+                  :key="p"
+                  size="x-small"
+                  :variant="reportPeriod === p ? 'flat' : 'outlined'"
+                  :color="reportPeriod === p ? '#294C40' : undefined"
+                  class="text-capitalize cursor-pointer"
+                  @click="changeReportPeriod(p)"
+                >
+                  {{ p }}
+                </v-chip>
+              </div>
             </div>
-            <div v-else style="max-height: 620px; overflow-y: auto;">
+
+            <div v-if="reportData?.metrics" class="mb-3">
+              <div
+                v-for="(m, key) in reportData.metrics"
+                :key="key"
+                class="d-flex align-center justify-space-between py-1 text-caption"
+                style="border-bottom: 1px solid #F0EAE0;"
+              >
+                <span style="color: #2D302D;">{{ m.label }}</span>
+                <span>
+                  <strong style="color: #294C40;">{{ m.period_count }}</strong>
+                  <span style="color: #9A9E96;"> ({{ m.total_count }} total)</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="d-flex ga-2 flex-wrap">
+              <v-btn
+                size="small"
+                color="#294C40"
+                class="text-none text-white"
+                :disabled="!reportData"
+                @click="downloadMilestoneReport('pdf')"
+              >
+                <v-icon start size="16">mdi-file-pdf-box</v-icon>
+                Download PDF Report
+              </v-btn>
+              <v-btn
+                size="small"
+                variant="outlined"
+                color="primary"
+                class="text-none"
+                :disabled="!reportData"
+                @click="downloadMilestoneReport('csv')"
+              >
+                <v-icon start size="16">mdi-file-delimited-outline</v-icon>
+                CSV
+              </v-btn>
+            </div>
+          </v-card>
+
+          <!-- User-Friendly Audit Log -->
+          <v-card class="jays-card pa-5">
+            <h3 class="font-serif text-h6 mb-3" style="color: #294C40;">Activity &amp; Audit Log</h3>
+            <div v-if="!auditLog.length" class="text-body-2" style="color: #6B6F69;">
+              No activity recorded yet.
+            </div>
+            <div v-else style="max-height: 560px; overflow-y: auto;">
               <div
                 v-for="entry in auditLog"
                 :key="entry.id"
-                class="py-2"
+                class="py-3"
                 style="border-bottom: 1px solid #F0EAE0;"
               >
-                <div class="d-flex justify-space-between text-caption" style="color: #6B6F69;">
-                  <span>{{ entry.user_name }}</span>
+                <div class="d-flex justify-space-between align-center text-caption mb-1" style="color: #6B6F69;">
+                  <span class="font-weight-bold" style="color: #294C40;">{{ entry.user_name || 'System' }}</span>
                   <span>{{ formatDateTime(entry.created_at) }}</span>
                 </div>
-                <div class="text-body-2 font-weight-medium">{{ entry.action }}</div>
-                <div v-if="entry.details" class="text-caption" style="color: #6B6F69;">
-                  {{ JSON.stringify(entry.details) }}
+                <div class="text-body-2 font-weight-medium mb-1" style="color: #2D302D;">
+                  {{ formatAuditAction(entry.action) }}
+                </div>
+                <div v-if="formatAuditDetails(entry.details)" class="text-caption" style="color: #6B6F69;">
+                  {{ formatAuditDetails(entry.details) }}
                 </div>
               </div>
             </div>
@@ -298,6 +360,7 @@
 import { ref, computed, onMounted } from 'vue'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import http from '@/api/http'
+import { downloadReportPdf } from '@/utils/exportPdf'
 
 const loading = ref(true)
 const error = ref('')
@@ -318,6 +381,8 @@ const agreements = ref([])
 const templates = ref([])
 const archiveList = ref([])
 const auditLog = ref([])
+const reportPeriod = ref('weekly')
+const reportData = ref(null)
 
 const savingSettings = ref(false)
 const agreementModal = ref(false)
@@ -362,6 +427,7 @@ async function loadAll() {
     archiveList.value = res.data.archive_list || []
     auditLog.value = res.data.audit_log || []
     whatsappTemplate.value = waRes.data?.template || ''
+    fetchReports()
   } catch (err) {
     error.value = err.response?.data?.message || 'Could not load settings.'
   } finally {
@@ -479,6 +545,90 @@ async function executePurge() {
   } finally {
     purging.value = false
   }
+}
+
+function formatAuditAction(action) {
+  const map = {
+    contact_message_sent: 'Guest / visitor sent a contact message',
+    access_request_submitted: 'New host access request submitted',
+    invitation_accepted: 'Host accepted an invitation & joined',
+    application_submitted: 'Host submitted an application',
+    agreement_accepted: 'Host signed an agreement',
+    agreements_accepted_all: 'Host signed all active agreements',
+    host_activated: 'Host account activated',
+    property_change_requested: 'Host requested property detail changes',
+    availability_updated: 'Host updated calendar availability',
+    calendar_confirmed: 'Host confirmed calendar is up to date',
+    'admin.request.invited': 'Admin sent a host invitation',
+    'admin.request.declined': 'Admin declined an access request',
+    'admin.change.approved': 'Admin approved property change request',
+    'admin.change.rejected': 'Admin rejected property change request',
+    'admin.calendar.blocked': 'Admin blocked host calendar dates',
+    'admin.host.photo_uploaded': 'Admin uploaded a house photo',
+    'admin.host.photo_verified_to_property': 'Admin verified applicant photo onto host home',
+    'admin.whatsapp.nudge_opened': 'Admin opened a WhatsApp nudge for a host',
+    'admin.whatsapp_template.updated': 'Admin updated the WhatsApp message template',
+  }
+  if (map[action]) return map[action]
+  return String(action || 'Activity').replace(/[._]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
+function formatAuditDetails(details) {
+  if (!details || typeof details !== 'object') return ''
+  const parts = []
+  for (const [k, v] of Object.entries(details)) {
+    if (v === null || v === undefined || v === '') continue
+    const label = k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    parts.push(`${label}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
+  }
+  return parts.join(' · ')
+}
+
+async function fetchReports() {
+  try {
+    const res = await http.get(`/admin/reports?period=${reportPeriod.value}`)
+    reportData.value = res.data
+  } catch {
+    // non-fatal
+  }
+}
+
+function changeReportPeriod(p) {
+  reportPeriod.value = p
+  fetchReports()
+}
+
+function downloadMilestoneReport(format = 'pdf') {
+  if (!reportData.value?.metrics) return
+  const periodLabel = reportPeriod.value.charAt(0).toUpperCase() + reportPeriod.value.slice(1)
+  const rows = Object.values(reportData.value.metrics).map((m) => [
+    m.label,
+    `${m.period_count} (${m.total_count} all-time)`,
+  ])
+
+  if (format === 'pdf') {
+    downloadReportPdf(
+      `JAYS Homestays — ${periodLabel} Milestone Report`,
+      `Generated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+      [{ heading: `${periodLabel} Platform Milestones`, rows }],
+      `jays-${reportPeriod.value}-report.pdf`,
+    )
+    return
+  }
+
+  const csvRows = [['Metric', `${periodLabel} Count`, 'All-Time Total']]
+  for (const m of Object.values(reportData.value.metrics)) {
+    csvRows.push([`"${m.label}"`, m.period_count, m.total_count])
+  }
+  const blob = new Blob([csvRows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `jays-${reportPeriod.value}-report.csv`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }
 
 function formatDateTime(dateStr) {

@@ -4,7 +4,7 @@
       <v-row class="pb-8" align="start">
         <!-- Brand Block -->
         <v-col cols="12" md="4" class="mb-6 mb-md-0 pr-md-6">
-          <div class="d-flex flex-wrap align-center ga-3 mb-3">
+          <div class="mb-3">
             <router-link to="/" class="d-inline-flex align-center text-decoration-none footer-brand-link">
               <img
                 :src="IMAGES.footerLogo"
@@ -13,15 +13,6 @@
                 class="footer-logo-img"
               />
             </router-link>
-            <span class="footer-logo-divider" aria-hidden="true" />
-            <span class="footer-partner-badge d-inline-flex align-center">
-              <img
-                :src="IMAGES.brandingPartnerLogo"
-                alt="BIG OUTSOURCING"
-                height="24"
-                style="object-fit: contain; display: block;"
-              />
-            </span>
           </div>
           <p class="footer-tagline mb-2">More Than a Stay. A Shared Life.</p>
           <p class="footer-desc mb-0">
@@ -29,61 +20,39 @@
           </p>
         </v-col>
 
-        <!-- 4 Link Columns (2x2 on mobile) -->
+        <!-- 3 Columns matching reference layout: COMPANY | DISCOVER | CONNECT -->
         <v-col cols="12" md="8">
           <v-row>
-            <v-col cols="6" sm="3" class="mb-4 mb-sm-0">
-              <h3 class="footer-col-title mb-2">Explore</h3>
+            <v-col cols="6" sm="3" class="mb-5 mb-sm-0">
+              <h3 class="footer-col-title mb-2">Company</h3>
               <ul class="footer-links list-unstyled ma-0 pa-0">
                 <li>
                   <router-link to="/" class="footer-link jays-underline-link">Home</router-link>
                 </li>
                 <li>
+                  <router-link to="/our-story" class="footer-link jays-underline-link">Our story</router-link>
+                </li>
+                <li>
                   <router-link to="/#how-it-works" class="footer-link jays-underline-link">How it works</router-link>
                 </li>
                 <li>
-                  <router-link to="/our-story" class="footer-link jays-underline-link">Our story</router-link>
+                  <router-link to="/contact" class="footer-link jays-underline-link">Contact</router-link>
                 </li>
               </ul>
             </v-col>
 
-            <v-col cols="6" sm="3" class="mb-4 mb-sm-0">
-              <h3 class="footer-col-title mb-2">Join &amp; Stay</h3>
+            <v-col cols="6" sm="3" class="mb-5 mb-sm-0">
+              <h3 class="footer-col-title mb-2">Discover</h3>
               <ul class="footer-links list-unstyled ma-0 pa-0">
                 <li>
                   <router-link to="/request-access" class="footer-link jays-underline-link">Request access</router-link>
                 </li>
                 <li>
-                  <router-link to="/login" class="footer-link jays-underline-link">Sign in</router-link>
+                  <router-link to="/login" class="footer-link jays-underline-link">Host sign in</router-link>
                 </li>
                 <li>
                   <router-link to="/join" class="footer-link jays-underline-link">Join with invite</router-link>
                 </li>
-              </ul>
-            </v-col>
-
-            <v-col cols="6" sm="3">
-              <h3 class="footer-col-title mb-2">Connect</h3>
-              <ul class="footer-links list-unstyled ma-0 pa-0">
-                <li>
-                  <router-link to="/contact" class="footer-link jays-underline-link">Contact us</router-link>
-                </li>
-                <li>
-                  <a href="mailto:info@jayshomely.com" class="footer-link jays-underline-link">
-                    info@jayshomely.com
-                  </a>
-                </li>
-                <li>
-                  <a href="tel:+254780671223" class="footer-link jays-underline-link">
-                    +254 780 671 223
-                  </a>
-                </li>
-              </ul>
-            </v-col>
-
-            <v-col cols="6" sm="3">
-              <h3 class="footer-col-title mb-2">Legal</h3>
-              <ul class="footer-links list-unstyled ma-0 pa-0">
                 <li>
                   <router-link to="/privacy" class="footer-link jays-underline-link">Privacy policy</router-link>
                 </li>
@@ -92,15 +61,51 @@
                 </li>
               </ul>
             </v-col>
+
+            <v-col cols="12" sm="6">
+              <h3 class="footer-col-title mb-3">Connect</h3>
+              <div class="d-flex flex-column ga-2">
+                <div class="d-flex align-center ga-2 footer-connect-row">
+                  <v-icon icon="mdi-map-marker" size="18" color="#f28c28" class="flex-shrink-0" />
+                  <span>Nairobi, Kenya</span>
+                </div>
+                <div class="d-flex align-center ga-2 footer-connect-row">
+                  <v-icon icon="mdi-phone" size="18" color="#f28c28" class="flex-shrink-0" />
+                  <a href="tel:+254780671223" class="footer-connect-link jays-underline-link">
+                    +254 780 671 223
+                  </a>
+                </div>
+                <p class="footer-connect-note mb-0 mt-1">
+                  For host &amp; partnership inquiries, please email us at<br />
+                  <a href="mailto:info@jayshomely.com" class="footer-connect-email">
+                    info@jayshomely.com
+                  </a>
+                </p>
+              </div>
+            </v-col>
           </v-row>
         </v-col>
       </v-row>
 
       <!-- Bottom Bar -->
       <div class="footer-bottom pt-5 d-flex flex-wrap align-center justify-space-between ga-3">
-        <span class="footer-copy">
-          &copy; {{ currentYear }} JAYS Homestays. All rights reserved.
-        </span>
+        <div class="d-flex flex-wrap align-center ga-3">
+          <span class="footer-copy">
+            &copy; {{ currentYear }} JAYS Homestays. All rights reserved.
+          </span>
+          <span class="footer-legal-inline d-none d-sm-inline" aria-hidden="true">&middot;</span>
+          <div class="d-inline-flex align-center ga-2 footer-brand-managers">
+            <span class="footer-brand-managers-label">Brand managers</span>
+            <span class="footer-partner-badge-sm d-inline-flex align-center">
+              <img
+                :src="IMAGES.brandingPartnerLogo"
+                alt="BIG OUTSOURCING"
+                height="16"
+                style="object-fit: contain; display: block;"
+              />
+            </span>
+          </div>
+        </div>
 
         <div class="d-flex align-center ga-4 flex-wrap">
           <div class="d-flex align-center ga-2 footer-legal-inline">
@@ -111,12 +116,12 @@
 
           <button
             type="button"
-            class="back-to-top-btn d-inline-flex align-center ga-1"
+            class="back-to-top-btn d-inline-flex align-center justify-center"
             aria-label="Back to top"
+            title="Back to top"
             @click="scrollToTop"
           >
-            <span>Back to top</span>
-            <v-icon icon="mdi-arrow-up" size="16" />
+            <v-icon icon="mdi-chevron-up" size="22" />
           </button>
         </div>
       </div>
@@ -247,25 +252,64 @@ function scrollToTop() {
   text-decoration: underline;
 }
 
-.back-to-top-btn {
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(247, 241, 231, 0.28);
-  background: rgba(247, 241, 231, 0.08);
-  color: #f7f1e7;
-  font-size: 13px;
+.footer-connect-row {
+  color: rgba(247, 241, 231, 0.92);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 28px;
+}
+
+.footer-connect-link {
+  color: rgba(247, 241, 231, 0.92);
+  text-decoration: none;
+}
+
+.footer-connect-note {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(247, 241, 231, 0.86);
+}
+
+.footer-connect-email {
+  color: #f7c948;
+  text-decoration: underline;
   font-weight: 600;
+}
+
+.footer-connect-email:hover {
+  color: #ffffff;
+}
+
+.footer-brand-managers-label {
+  font-size: 12px;
+  color: rgba(247, 241, 231, 0.78);
+  font-weight: 500;
+}
+
+.footer-partner-badge-sm {
+  background-color: rgba(247, 241, 231, 0.94);
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+
+.back-to-top-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #f28c28;
+  color: #ffffff;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(242, 140, 40, 0.35);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 @media (hover: hover) {
   .back-to-top-btn:hover {
-    background: #f28c28;
-    border-color: #f28c28;
+    background: #d97617;
     color: #ffffff;
     transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(242, 140, 40, 0.45);
   }
 }
 

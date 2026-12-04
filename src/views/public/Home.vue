@@ -20,7 +20,7 @@
 
         <FeatureCarousel
           :slides="staySlides"
-          :interval-ms="4500"
+          :interval-ms="6500"
           aria-label="What a stay feels like"
         />
       </div>

@@ -113,49 +113,16 @@
             </v-col>
 
             <v-col cols="12" md="4" class="d-flex justify-center justify-md-end mt-4 mt-md-0">
-              <!-- House, tree, orange pathway & 3 spark rays SVG -->
-              <svg
-                width="210"
-                height="155"
-                viewBox="0 0 210 155"
-                fill="none"
-                aria-hidden="true"
-                style="max-width: 100%; height: auto;"
-              >
-                <!-- 3 orange tapered teardrop spark rays -->
-                <path d="M40 44L25 38C23 37 24 33 27 34L40 42Z" fill="#FF7A00" />
-                <path d="M46 34L33 21C31 19 34 16 37 18L47 32Z" fill="#FF7A00" />
-                <path d="M56 28L51 12C50 9 54 8 56 11L58 27Z" fill="#FF7A00" />
-
-                <!-- Tree behind right side of house -->
-                <ellipse cx="166" cy="64" rx="20" ry="26" fill="#7D9668" />
-                <ellipse cx="172" cy="46" rx="14" ry="16" fill="#8DA678" />
-                <rect x="163" y="76" width="5" height="36" rx="2" fill="#214233" />
-                <path d="M166 90L174 82" stroke="#214233" stroke-width="2" stroke-linecap="round" />
-
-                <!-- House body & roof -->
-                <path d="M52 70L100 32L148 70" stroke="#214233" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M62 66V110H138V66" fill="#FDFBF7" stroke="#214233" stroke-width="2.5" stroke-linejoin="round" />
-                <!-- 4-pane window -->
-                <rect x="91" y="66" width="8" height="8" rx="1" fill="#4E6E58" />
-                <rect x="101" y="66" width="8" height="8" rx="1" fill="#4E6E58" />
-                <rect x="91" y="76" width="8" height="8" rx="1" fill="#4E6E58" />
-                <rect x="101" y="76" width="8" height="8" rx="1" fill="#4E6E58" />
-
-                <!-- Ground hills -->
-                <path d="M22 120C46 108 72 108 92 114" stroke="#4E6E58" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M114 114C140 106 168 108 192 120" stroke="#4E6E58" stroke-width="2.5" stroke-linecap="round" />
-
-                <!-- Curving orange pathway -->
-                <path
-                  d="M92 114C116 118 118 130 88 140C114 136 132 124 108 114Z"
-                  fill="#FF8A1E"
-                />
-                <path
-                  d="M94 114C122 117 128 128 82 142C76 144 96 146 108 142C136 132 134 117 104 114Z"
-                  fill="#FF8A1E"
-                />
-              </svg>
+              <img
+                :src="IMAGES.storyBeganIllustration"
+                alt="JAYS Homestays home, garden tree, orange pathway, and family sharing tea"
+                class="rounded-xl"
+                style="max-width: 100%; width: 290px; height: auto; object-fit: contain; mix-blend-mode: multiply;"
+                width="290"
+                height="183"
+                loading="eager"
+                decoding="async"
+              />
             </v-col>
           </v-row>
         </v-card>
@@ -295,28 +262,49 @@
               </div>
 
               <div class="d-flex flex-column ga-3 mb-4">
-                <div class="d-flex align-start ga-3 pa-3 rounded-lg" style="background: #FBF8F3; border: 1px solid #EFEAE0;">
-                  <v-avatar size="34" color="#EEF0E8" class="flex-shrink-0">
-                    <v-icon size="18" color="#294C40">mdi-feather</v-icon>
-                  </v-avatar>
+                <div class="d-flex align-center ga-3 pa-3 rounded-lg" style="background: #FBF8F3; border: 1px solid #EFEAE0;">
+                  <img
+                    :src="IMAGES.storyIconJay"
+                    alt="Jay bird perched in golden morning light"
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
+                    class="flex-shrink-0 rounded-circle object-cover"
+                    style="width: 48px; height: 48px; border: 2px solid #D9DFD2;"
+                  />
                   <div class="text-body-2" style="color: #4A4D49; line-height: 1.55;">
                     <strong class="text-forest">The birds</strong> represent the freedom to explore, discover and connect beyond familiar boundaries.
                   </div>
                 </div>
 
-                <div class="d-flex align-start ga-3 pa-3 rounded-lg" style="background: #FBF8F3; border: 1px solid #EFEAE0;">
-                  <v-avatar size="34" color="#FFF3D6" class="flex-shrink-0">
-                    <v-icon size="18" color="#A85A38">mdi-weather-sunny</v-icon>
-                  </v-avatar>
+                <div class="d-flex align-center ga-3 pa-3 rounded-lg" style="background: #FBF8F3; border: 1px solid #EFEAE0;">
+                  <img
+                    :src="IMAGES.storyIconSun"
+                    alt="Golden rising sun over Kenyan hills at dawn"
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
+                    class="flex-shrink-0 rounded-circle object-cover"
+                    style="width: 48px; height: 48px; border: 2px solid #F7C948;"
+                  />
                   <div class="text-body-2" style="color: #4A4D49; line-height: 1.55;">
                     <strong class="text-forest">The rising sun</strong> symbolizes hope, new beginnings and the possibilities that emerge when people come together.
                   </div>
                 </div>
 
-                <div class="d-flex align-start ga-3 pa-3 rounded-lg" style="background: #FBF8F3; border: 1px solid #EFEAE0;">
-                  <v-avatar size="34" color="#EEF0E8" class="flex-shrink-0">
-                    <v-icon size="18" color="#294C40">mdi-home-heart</v-icon>
-                  </v-avatar>
+                <div class="d-flex align-center ga-3 pa-3 rounded-lg" style="background: #FBF8F3; border: 1px solid #EFEAE0;">
+                  <img
+                    :src="IMAGES.storyIconRoof"
+                    alt="Welcoming Kenyan homestay roof and sunlit veranda"
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
+                    class="flex-shrink-0 rounded-circle object-cover"
+                    style="width: 48px; height: 48px; border: 2px solid #D9DFD2;"
+                  />
                   <div class="text-body-2" style="color: #4A4D49; line-height: 1.55;">
                     <strong class="text-forest">The roof</strong> represents the warmth, safety and belonging that we all seek, wherever life's journey takes us.
                   </div>
@@ -416,7 +404,7 @@
             :slides="valuesSlides"
             mirrored
             accent="terracotta"
-            :interval-ms="5000"
+            :interval-ms="7500"
             aria-label="What we hold to"
           />
         </div>
@@ -513,7 +501,7 @@ const valuesSlides = [
     eyebrow: 'Core Value 04',
     title: 'Cultural respect',
     description:
-      'Host and guest adapt to one another with curiosity and grace, celebrating Kenyan culture and global fellowship.',
+      'Host and guest adapt to one another with curiosity and grace, celebrating African culture and global fellowship.',
     image: IMAGES.coreValue4,
     alt: 'Kenyan hosts in traditional attire sharing culture with guests',
     cutout: true,

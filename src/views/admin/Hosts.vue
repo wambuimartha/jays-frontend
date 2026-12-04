@@ -201,26 +201,26 @@
                 No application photos uploaded.
               </div>
               <v-row v-else dense>
-                <v-col v-for="p in applicationPhotoUrls" :key="`app-${p.id}`" cols="6" sm="4" md="4">
-                  <div class="rounded-lg overflow-hidden position-relative pa-1" style="border: 1px solid #E4DCCD; background: #fff;">
+                <v-col v-for="p in applicationPhotoUrls" :key="`app-${p.id}`" cols="12" sm="6" md="4">
+                  <div class="rounded-lg overflow-hidden position-relative pa-2" style="border: 1px solid #E4DCCD; background: #fff;">
                     <img
                       :src="p.url"
                       :alt="p.caption || 'Application photo'"
-                      style="width: 100%; height: 110px; object-fit: cover; display: block; cursor: pointer; border-radius: 6px;"
-                      @click="previewPhotoUrl = p.url"
+                      style="width: 100%; height: 120px; object-fit: cover; display: block; cursor: pointer; border-radius: 6px;"
+                      @click="openPhotoPreview(p, 'application')"
                     />
                     <div v-if="p.caption" class="px-1 pt-1 text-caption text-truncate" style="color: #4A4D49;">
                       {{ p.caption }}
                     </div>
-                    <div class="d-flex align-center justify-space-between ga-1 pt-1">
+                    <div class="d-flex align-center justify-space-between flex-wrap ga-1 pt-2">
                       <v-btn
                         size="x-small"
-                        variant="text"
+                        variant="outlined"
                         color="primary"
-                        class="text-none px-1"
+                        class="text-none"
                         @click="savePhotoFile(p)"
                       >
-                        <v-icon start size="14">mdi-download</v-icon>
+                        <v-icon start size="13">mdi-download</v-icon>
                         Save
                       </v-btn>
                       <v-chip v-if="p.property_id" size="x-small" color="success" variant="tonal">
@@ -231,7 +231,7 @@
                         size="x-small"
                         color="#294C40"
                         variant="flat"
-                        class="text-none text-white px-2"
+                        class="text-none text-white"
                         :loading="promotingPhotoId === p.id"
                         @click="promotePhotoToHome(p.id)"
                       >
@@ -256,7 +256,7 @@
                         :src="p.url"
                         :alt="p.caption || 'House photo'"
                         style="width: 100%; height: 110px; object-fit: cover; display: block; cursor: pointer;"
-                        @click="previewPhotoUrl = p.url"
+                        @click="openPhotoPreview(p, 'property')"
                       />
                       <v-btn
                         icon="mdi-delete-outline"
@@ -672,10 +672,52 @@
 
     <!-- Photo Lightbox Preview -->
     <v-dialog v-model="photoDialogOpen" max-width="760">
-      <v-card class="pa-2 jays-card">
-        <img :src="previewPhotoUrl" alt="Host photo preview" style="width: 100%; max-height: 75vh; object-fit: contain; display: block;" />
-        <div class="d-flex justify-end pa-2">
-          <v-btn variant="text" class="text-none" @click="previewPhotoUrl = ''">Close</v-btn>
+      <v-card class="pa-3 jays-card">
+        <img :src="previewPhotoUrl" alt="Host photo preview" style="width: 100%; max-height: 70vh; object-fit: contain; display: block; border-radius: 8px;" />
+        <div class="d-flex align-center justify-space-between flex-wrap ga-2 pt-3 px-1">
+          <div class="d-flex align-center ga-2 flex-wrap">
+            <v-btn
+              v-if="previewPhoto"
+              size="small"
+              variant="outlined"
+              color="primary"
+              class="text-none"
+              @click="savePhotoFile(previewPhoto)"
+            >
+              <v-icon start size="16">mdi-download</v-icon>
+              Save Photo
+            </v-btn>
+            <template v-if="previewPhoto && previewPhotoKind === 'application'">
+              <v-chip v-if="previewPhoto.property_id" size="small" color="success" variant="tonal">
+                On Host Home ✓
+              </v-chip>
+              <v-btn
+                v-else
+                size="small"
+                color="#294C40"
+                variant="flat"
+                class="text-none text-white"
+                :loading="promotingPhotoId === previewPhoto.id"
+                @click="promotePhotoToHome(previewPhoto.id)"
+              >
+                <v-icon start size="16">mdi-check-decagram-outline</v-icon>
+                Verify &amp; Add to Host Home
+              </v-btn>
+            </template>
+            <v-btn
+              v-if="previewPhoto && previewPhotoKind === 'property'"
+              size="small"
+              variant="outlined"
+              color="error"
+              class="text-none"
+              :loading="deletingPhotoId === previewPhoto.id"
+              @click="deleteHousePhoto(previewPhoto.id); previewPhoto = null"
+            >
+              <v-icon start size="16">mdi-delete-outline</v-icon>
+              Delete Photo
+            </v-btn>
+          </div>
+          <v-btn variant="text" class="text-none" @click="previewPhoto = null">Close</v-btn>
         </div>
       </v-card>
     </v-dialog>
@@ -743,11 +785,18 @@ const housePhotoCaption = ref('')
 const uploadingHousePhoto = ref(false)
 const deletingPhotoId = ref(null)
 const promotingPhotoId = ref(null)
-const previewPhotoUrl = ref('')
+const previewPhoto = ref(null)
+const previewPhotoKind = ref('application')
+const previewPhotoUrl = computed(() => previewPhoto.value?.url || '')
 const photoDialogOpen = computed({
-  get: () => !!previewPhotoUrl.value,
-  set: (v) => { if (!v) previewPhotoUrl.value = '' },
+  get: () => !!previewPhoto.value,
+  set: (v) => { if (!v) previewPhoto.value = null },
 })
+
+function openPhotoPreview(photo, kind = 'application') {
+  previewPhoto.value = photo
+  previewPhotoKind.value = kind
+}
 
 const statusFilters = [
   { label: 'All', value: 'all' },
@@ -758,6 +807,7 @@ const statusFilters = [
 ]
 
 const docCategories = [
+  { key: 'id_passport', label: 'ID / Passport' },
   { key: 'licence', label: 'Licence' },
   { key: 'tax_records', label: 'Tax Records' },
   { key: 'insurance', label: 'Insurance' },

@@ -373,9 +373,9 @@ async function confirmAndOpenDates() {
 }
 
 .cal-day-cell.status-blocked_host {
-  background: #F4D5CE;
-  border-color: #E7B9AF;
-  color: #7B3A22;
+  background: #D93829;
+  border-color: #B02A1E;
+  color: #FFFFFF;
 }
 
 .cal-day-cell.status-blocked_admin {
@@ -411,8 +411,8 @@ async function confirmAndOpenDates() {
 }
 
 .legend-pill.status-blocked_host {
-  background: #F4D5CE;
-  color: #7B3A22;
+  background: #D93829;
+  color: #FFFFFF;
 }
 
 .legend-pill.status-blocked_admin {
