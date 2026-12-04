@@ -38,6 +38,7 @@
               </v-btn>
             </template>
             <v-list density="compact">
+              <v-list-item prepend-icon="mdi-file-pdf-box" title="Download PDF Report" @click="downloadApplicationData('pdf')" />
               <v-list-item prepend-icon="mdi-file-delimited-outline" title="Download CSV" @click="downloadApplicationData('csv')" />
               <v-list-item prepend-icon="mdi-code-json" title="Download JSON" @click="downloadApplicationData('json')" />
             </v-list>
@@ -117,13 +118,20 @@
               </div>
               <v-row v-else dense>
                 <v-col v-for="p in photoUrls" :key="p.id" cols="6" sm="4" md="3">
-                  <v-img
-                    :src="p.url"
-                    aspect-ratio="4/3"
-                    cover
-                    class="rounded-lg"
-                    style="border: 1px solid #E4DCCD;"
-                  />
+                  <div class="rounded-lg overflow-hidden pa-1" style="border: 1px solid #E4DCCD; background: #fff;">
+                    <v-img
+                      :src="p.url"
+                      aspect-ratio="4/3"
+                      cover
+                      class="rounded"
+                    />
+                    <div class="d-flex justify-end pt-1">
+                      <v-btn size="x-small" variant="text" color="primary" class="text-none px-1" @click="savePhoto(p)">
+                        <v-icon start size="14">mdi-download</v-icon>
+                        Save
+                      </v-btn>
+                    </div>
+                  </div>
                 </v-col>
               </v-row>
             </div>
@@ -424,6 +432,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import http from '@/api/http'
+import { downloadReportPdf } from '@/utils/exportPdf'
 
 const route = useRoute()
 const router = useRouter()
@@ -752,9 +761,51 @@ async function submitDecision() {
   }
 }
 
-function downloadApplicationData(format = 'csv') {
+function savePhoto(photo) {
+  if (!photo?.url) return
+  const a = document.createElement('a')
+  a.href = photo.url
+  a.download = `application-photo-${photo.id}.jpg`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+}
+
+function downloadApplicationData(format = 'pdf') {
   if (!app.value) return
   const safeName = (app.value.user?.name || `applicant-${app.value.id}`).toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+  if (format === 'pdf') {
+    const sections = [
+      {
+        heading: 'Applicant Details',
+        rows: [
+          ['Name', app.value.user?.name || '—'],
+          ['Email', app.value.user?.email || '—'],
+          ['Phone', app.value.user?.phone || '—'],
+          ['Status', (app.value.status || '').replace(/_/g, ' ')],
+        ],
+      },
+      {
+        heading: 'Application Answers',
+        rows: Object.entries(app.value.answers || {}).map(([k, v]) => [k.replace(/_/g, ' '), formatAnswer(v)]),
+      },
+      {
+        heading: 'References',
+        rows: (app.value.references || []).map((r) => [
+          r.referee_name || 'Referee',
+          `${r.relationship || ''} · ${r.contact || ''} (${r.confirmed ? 'Confirmed' : 'Pending'})`,
+        ]),
+      },
+    ]
+    downloadReportPdf(
+      `Host Application: ${app.value.user?.name || `Applicant #${app.value.id}`}`,
+      `Status: ${(app.value.status || '').replace(/_/g, ' ')}`,
+      sections,
+      `${safeName}-application.pdf`,
+    )
+    return
+  }
 
   if (format === 'json') {
     const blob = new Blob([JSON.stringify(app.value, null, 2)], { type: 'application/json' })

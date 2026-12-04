@@ -131,6 +131,7 @@
                   </v-btn>
                 </template>
                 <v-list density="compact">
+                  <v-list-item prepend-icon="mdi-file-pdf-box" title="Download PDF Report" @click="downloadHostData('pdf')" />
                   <v-list-item prepend-icon="mdi-file-delimited-outline" title="Download CSV Summary" @click="downloadHostData('csv')" />
                   <v-list-item prepend-icon="mdi-code-json" title="Download Full JSON" @click="downloadHostData('json')" />
                 </v-list>
@@ -200,16 +201,42 @@
                 No application photos uploaded.
               </div>
               <v-row v-else dense>
-                <v-col v-for="p in applicationPhotoUrls" :key="`app-${p.id}`" cols="6" sm="4" md="3">
-                  <div class="rounded-lg overflow-hidden position-relative" style="border: 1px solid #E4DCCD; background: #fff;">
+                <v-col v-for="p in applicationPhotoUrls" :key="`app-${p.id}`" cols="6" sm="4" md="4">
+                  <div class="rounded-lg overflow-hidden position-relative pa-1" style="border: 1px solid #E4DCCD; background: #fff;">
                     <img
                       :src="p.url"
                       :alt="p.caption || 'Application photo'"
-                      style="width: 100%; height: 110px; object-fit: cover; display: block; cursor: pointer;"
+                      style="width: 100%; height: 110px; object-fit: cover; display: block; cursor: pointer; border-radius: 6px;"
                       @click="previewPhotoUrl = p.url"
                     />
-                    <div v-if="p.caption" class="pa-1 text-caption text-truncate" style="color: #4A4D49;">
+                    <div v-if="p.caption" class="px-1 pt-1 text-caption text-truncate" style="color: #4A4D49;">
                       {{ p.caption }}
+                    </div>
+                    <div class="d-flex align-center justify-space-between ga-1 pt-1">
+                      <v-btn
+                        size="x-small"
+                        variant="text"
+                        color="primary"
+                        class="text-none px-1"
+                        @click="savePhotoFile(p)"
+                      >
+                        <v-icon start size="14">mdi-download</v-icon>
+                        Save
+                      </v-btn>
+                      <v-chip v-if="p.property_id" size="x-small" color="success" variant="tonal">
+                        On Home
+                      </v-chip>
+                      <v-btn
+                        v-else
+                        size="x-small"
+                        color="#294C40"
+                        variant="flat"
+                        class="text-none text-white px-2"
+                        :loading="promotingPhotoId === p.id"
+                        @click="promotePhotoToHome(p.id)"
+                      >
+                        Verify &amp; Add
+                      </v-btn>
                     </div>
                   </div>
                 </v-col>
@@ -684,6 +711,8 @@ import { useRoute } from 'vue-router'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import WhatsAppNudgeButton from '@/components/WhatsAppNudgeButton.vue'
 import http from '@/api/http'
+import { downloadReportPdf } from '@/utils/exportPdf'
+import { compressImageFile } from '@/utils/imageCompress'
 
 const route = useRoute()
 
@@ -713,6 +742,7 @@ const selectedHousePhotoFile = ref(null)
 const housePhotoCaption = ref('')
 const uploadingHousePhoto = ref(false)
 const deletingPhotoId = ref(null)
+const promotingPhotoId = ref(null)
 const previewPhotoUrl = ref('')
 const photoDialogOpen = computed({
   get: () => !!previewPhotoUrl.value,
@@ -779,7 +809,13 @@ async function loadHostPhotos(appPhotos = [], propPhotos = []) {
     for (const item of list) {
       try {
         const res = await http.get(`/admin/photos/${item.id}`, { responseType: 'blob' })
-        loaded.push({ id: item.id, caption: item.caption, url: URL.createObjectURL(res.data) })
+        loaded.push({
+          id: item.id,
+          caption: item.caption,
+          property_id: item.property_id || null,
+          url: URL.createObjectURL(res.data),
+          blob: res.data,
+        })
       } catch {
         // skip broken photo
       }
@@ -799,8 +835,9 @@ async function uploadHousePhoto() {
   if (!selectedHousePhotoFile.value || !detail.value?.user?.id) return
   uploadingHousePhoto.value = true
   try {
+    const compressed = await compressImageFile(selectedHousePhotoFile.value)
     const fd = new FormData()
-    fd.append('photo', selectedHousePhotoFile.value)
+    fd.append('photo', compressed)
     if (housePhotoCaption.value.trim()) {
       fd.append('caption', housePhotoCaption.value.trim())
     }
@@ -818,6 +855,31 @@ async function uploadHousePhoto() {
     feedbackType.value = 'error'
   } finally {
     uploadingHousePhoto.value = false
+  }
+}
+
+function savePhotoFile(photo) {
+  if (!photo?.url) return
+  const a = document.createElement('a')
+  a.href = photo.url
+  a.download = `host-photo-${photo.id}.jpg`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+}
+
+async function promotePhotoToHome(photoId) {
+  promotingPhotoId.value = photoId
+  try {
+    await http.post(`/admin/photos/${photoId}/verify-to-property`)
+    feedbackMsg.value = 'Photo verified and added to the host property page.'
+    feedbackType.value = 'success'
+    await selectHost(detail.value.user.id)
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Failed to verify photo.'
+    feedbackType.value = 'error'
+  } finally {
+    promotingPhotoId.value = null
   }
 }
 
@@ -1051,9 +1113,55 @@ const propertySummaryFields = computed(() => {
   }
 })
 
-function downloadHostData(format = 'csv') {
+function downloadHostData(format = 'pdf') {
   if (!detail.value) return
   const safeName = (detail.value.user?.name || 'host').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+  if (format === 'pdf') {
+    const u = detail.value.user || {}
+    const sections = [
+      {
+        heading: 'Host Profile',
+        rows: [
+          ['Name', u.name || '—'],
+          ['Email', u.email || '—'],
+          ['Phone', u.phone || '—'],
+          ['Status', u.status || '—'],
+          ['Access Level', u.access_level || '—'],
+          ['WhatsApp Opt-In', u.whatsapp_opt_in ? 'Yes' : 'No'],
+        ],
+      },
+      {
+        heading: 'Property Details',
+        rows: Object.entries(propertySummaryFields.value),
+      },
+      {
+        heading: 'Application Answers',
+        rows: hostAnswerEntries.value.map((e) => [e.label, e.value]),
+      },
+      {
+        heading: 'Confirmed Calendar Dates',
+        rows: (detail.value.availability_dates || []).map((d) => [
+          d.date,
+          `${d.status}${d.note ? ` (${d.note})` : ''}`,
+        ]),
+      },
+      {
+        heading: 'Signed Agreements',
+        rows: (detail.value.agreement_acceptances || []).map((a) => [
+          a.agreement?.title || 'Agreement',
+          `${a.agreement?.version || ''} — ${formatDate(a.accepted_at)}`,
+        ]),
+      },
+    ]
+    downloadReportPdf(
+      `Host Profile: ${u.name || 'Host'}`,
+      `${u.email || ''} · ${u.phone || ''}`,
+      sections,
+      `${safeName}-host-report.pdf`,
+    )
+    return
+  }
 
   if (format === 'json') {
     const blob = new Blob([JSON.stringify(detail.value, null, 2)], { type: 'application/json' })

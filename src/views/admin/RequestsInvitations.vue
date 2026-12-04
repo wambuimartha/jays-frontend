@@ -1,33 +1,31 @@
 <template>
   <PortalLayout page-title="Requests &amp; Invitations">
+    <!-- TOP-LEVEL TABS -->
+    <v-tabs v-model="mainTab" color="primary" class="mb-5">
+      <v-tab value="requests" class="text-none font-weight-semibold">
+        <v-icon start size="18">mdi-inbox-arrow-down-outline</v-icon>
+        Requests &amp; Invitations
+      </v-tab>
+      <v-tab value="invite" class="text-none font-weight-semibold">
+        <v-icon start size="18">mdi-email-plus-outline</v-icon>
+        Invite Someone to Host
+      </v-tab>
+    </v-tabs>
 
     <!-- ═══════════════════════════════════════════════════════════════
-         DIRECT INVITE PANEL — always visible at top
+         TAB 2: INVITE SOMEONE TO HOST
     ════════════════════════════════════════════════════════════════ -->
-    <v-card class="jays-card pa-5 mb-5">
-      <div class="d-flex align-center justify-space-between mb-4">
-        <div>
-          <h2 class="font-serif text-h6 mb-0" style="color:#294C40;">Invite someone to host</h2>
-          <p class="text-body-2 mt-1 mb-0" style="color:#6B6F69;">
-            Send a personal invitation email directly — no access request needed.
-          </p>
-        </div>
-        <v-btn
-          :variant="showCompose ? 'flat' : 'outlined'"
-          :color="showCompose ? 'primary' : 'primary'"
-          size="small"
-          class="text-none font-weight-medium"
-          @click="showCompose = !showCompose"
-        >
-          <v-icon start>{{ showCompose ? 'mdi-chevron-up' : 'mdi-email-plus-outline' }}</v-icon>
-          {{ showCompose ? 'Close' : 'New Invitation' }}
-        </v-btn>
+    <v-card v-if="mainTab === 'invite'" class="jays-card pa-5 mb-5">
+      <div class="mb-4">
+        <h2 class="font-serif text-h6 mb-0" style="color:#294C40;">Invite someone to host</h2>
+        <p class="text-body-2 mt-1 mb-0" style="color:#6B6F69;">
+          Send a personal invitation email directly — no access request needed.
+        </p>
       </div>
 
       <!-- COMPOSE FORM -->
-      <v-expand-transition>
-        <div v-if="showCompose">
-          <v-divider class="mb-5" />
+      <div>
+        <v-divider class="mb-5" />
 
           <v-alert
             v-if="directSuccess"
@@ -146,14 +144,13 @@
               Send invitation email
             </v-btn>
           </div>
-        </div>
-      </v-expand-transition>
+      </div>
     </v-card>
 
     <!-- ═══════════════════════════════════════════════════════════════
-         REQUESTS & INVITATIONS SPLIT LIST
+         TAB 1: REQUESTS & INVITATIONS SPLIT LIST
     ════════════════════════════════════════════════════════════════ -->
-    <v-card class="jays-card overflow-hidden">
+    <v-card v-else class="jays-card overflow-hidden">
       <div v-if="loading" class="d-flex justify-center py-8">
         <v-progress-circular indeterminate color="primary" />
       </div>
@@ -538,6 +535,7 @@ const requests   = ref([])
 const invitations = ref([])
 
 // split-view
+const mainTab = ref('requests')
 const selectedTab  = ref('new')
 const selectedItem = ref(null)
 const selectedType = ref(null)
@@ -549,7 +547,6 @@ const actionLoading = ref(null)
 const actionSuccess = ref('')
 
 // direct invite compose
-const showCompose  = ref(true)
 const directSending = ref(false)
 const directSuccess = ref('')
 const directError   = ref('')

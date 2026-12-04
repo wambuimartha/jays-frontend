@@ -309,10 +309,26 @@
               <textarea id="d-clean" v-model="answers.clean_and_safe" :disabled="isReadOnly" rows="2" class="labelled-box-input" />
             </div>
 
-            <div>
-              <div class="text-caption font-weight-medium mb-2" style="color: #6B6F69;">
-                Photos of the guest room (at least 4, up to 10)
+            <div class="pa-4 rounded-xl mt-2" style="background: #FAF6ED; border: 2px dashed #A85A38;">
+              <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">
+                <div class="d-flex align-center ga-2">
+                  <v-icon color="#A85A38" size="22">mdi-camera-plus-outline</v-icon>
+                  <span class="font-serif text-subtitle-1 font-weight-bold" style="color: #294C40;">
+                    Photos of the guest room
+                  </span>
+                </div>
+                <v-chip
+                  size="small"
+                  :color="photos.length >= 4 ? 'success' : 'warning'"
+                  variant="flat"
+                  class="font-weight-bold"
+                >
+                  {{ photos.length }} / 4 minimum uploaded (max 10)
+                </v-chip>
               </div>
+              <p class="text-body-2 mb-3" style="color: #4A4D49;">
+                Please upload clear photos of the bedroom, bathroom, and common living area (at least 4 photos required).
+              </p>
               <div class="d-flex flex-wrap ga-2 align-center">
                 <div
                   v-for="photo in photos"
@@ -337,9 +353,12 @@
                   />
                 </div>
 
-                <label v-if="!isReadOnly && photos.length < 10" class="photo-add-box d-flex align-center justify-center cursor-pointer">
-                  <v-progress-circular v-if="uploadingPhoto" indeterminate size="20" color="primary" />
-                  <v-icon v-else color="primary">mdi-plus</v-icon>
+                <label v-if="!isReadOnly && photos.length < 10" class="photo-add-box d-flex flex-column align-center justify-center cursor-pointer pa-2 text-center" style="width: 112px; height: 92px;">
+                  <v-progress-circular v-if="uploadingPhoto" indeterminate size="22" color="primary" />
+                  <template v-else>
+                    <v-icon color="primary" size="24">mdi-cloud-upload-outline</v-icon>
+                    <span class="text-caption font-weight-bold mt-1" style="color: #294C40;">Add Photos</span>
+                  </template>
                   <input type="file" accept="image/*" multiple class="d-none" @change="handlePhotoUpload" />
                 </label>
               </div>
@@ -586,6 +605,7 @@ import { useRouter } from 'vue-router'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/api/http'
+import { compressImageFile } from '@/utils/imageCompress'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -806,8 +826,9 @@ async function handlePhotoUpload(event) {
   try {
     for (const file of files) {
       if (photos.value.length >= 10) break
+      const prepared = await compressImageFile(file)
       const formData = new FormData()
-      formData.append('photo', file)
+      formData.append('photo', prepared)
       const res = await http.post('/host/application/photos', formData)
       const photo = res.data.photo
       photos.value.push(photo)
