@@ -23,15 +23,35 @@
             {{ (app.status || '').replace(/_/g, ' ') }}
           </v-chip>
         </div>
-        <v-btn
-          variant="text"
-          color="primary"
-          class="text-none"
-          @click="router.push('/admin/applications')"
-        >
-          <v-icon start size="18">mdi-arrow-left</v-icon>
-          Back to pipeline
-        </v-btn>
+        <div class="d-flex align-center ga-2">
+          <v-menu location="bottom end">
+            <template #activator="{ props: dlProps }">
+              <v-btn
+                v-bind="dlProps"
+                variant="outlined"
+                color="primary"
+                size="small"
+                class="text-none"
+              >
+                <v-icon start size="16">mdi-download-outline</v-icon>
+                Download Data
+              </v-btn>
+            </template>
+            <v-list density="compact">
+              <v-list-item prepend-icon="mdi-file-delimited-outline" title="Download CSV" @click="downloadApplicationData('csv')" />
+              <v-list-item prepend-icon="mdi-code-json" title="Download JSON" @click="downloadApplicationData('json')" />
+            </v-list>
+          </v-menu>
+          <v-btn
+            variant="text"
+            color="primary"
+            class="text-none"
+            @click="router.push('/admin/applications')"
+          >
+            <v-icon start size="18">mdi-arrow-left</v-icon>
+            Back to pipeline
+          </v-btn>
+        </div>
       </div>
 
       <v-alert v-if="feedbackMsg" :type="feedbackType" variant="tonal" closable class="mb-4" @click:close="feedbackMsg = ''">
@@ -152,9 +172,9 @@
                 <div class="d-flex justify-end ga-2">
                   <v-btn
                     size="small"
-                    :color="refItem.confirmed ? 'grey' : 'primary'"
-                    :variant="refItem.confirmed ? 'outlined' : 'flat'"
-                    class="text-none"
+                    :color="refItem.confirmed ? 'error' : 'primary'"
+                    variant="flat"
+                    class="text-none text-white"
                     :loading="savingRefId === refItem.id"
                     @click="toggleReference(refItem)"
                   >
@@ -212,6 +232,7 @@
               variant="outlined"
               rows="3"
               class="mb-4"
+              @update:model-value="evalSaved = false"
             />
 
             <v-alert
@@ -240,12 +261,13 @@
                 </v-chip>
               </div>
               <v-btn
-                color="#294C40"
+                :color="evalSaved ? 'success' : '#294C40'"
                 class="text-none text-white"
+                :prepend-icon="evalSaved ? 'mdi-check-circle-outline' : undefined"
                 :loading="savingEval"
                 @click="saveEvaluation"
               >
-                Save Evaluation
+                {{ evalSaved ? 'Evaluation Saved' : 'Save Evaluation' }}
               </v-btn>
             </div>
           </v-card>
@@ -373,7 +395,9 @@
           />
           <v-textarea
             v-model="decisionForm.decision_override_reason"
-            label="Override reason (if different from suggested outcome)"
+            :label="(decisionForm.decision === 'approved' && (app?.evaluation?.total_score ?? computedTotal) >= 15)
+              ? 'Override reason (optional for score 15+)'
+              : 'Override reason (if different from suggested outcome)'"
             variant="outlined"
             rows="2"
             class="mb-4"
@@ -421,6 +445,8 @@ const evalFeedback = ref('')
 const evalFeedbackType = ref('success')
 const savingDecision = ref(false)
 const decisionDialog = ref(false)
+
+const evalSaved = ref(false)
 
 const evalForm = ref({
   score_a: 0,
@@ -542,6 +568,7 @@ function getFieldDisplay(answers, field) {
 }
 
 function clampScore(key, max, raw) {
+  evalSaved.value = false
   if (raw === '' || raw === null || raw === undefined) {
     evalForm.value[key] = 0
     return
@@ -578,6 +605,7 @@ async function loadApplication() {
     app.value = res.data.data
 
     if (app.value.evaluation) {
+      evalSaved.value = true
       Object.assign(evalForm.value, {
         score_a: app.value.evaluation.score_a ?? 0,
         score_b: app.value.evaluation.score_b ?? 0,
@@ -652,6 +680,7 @@ async function saveEvaluation() {
   try {
     const res = await http.put(`/admin/applications/${app.value.id}/evaluation`, evalForm.value)
     app.value.evaluation = res.data.data
+    evalSaved.value = true
     evalFeedbackType.value = 'success'
     evalFeedback.value = 'Evaluation saved successfully.'
     showFeedback('Evaluation saved successfully.', 'success')
@@ -721,6 +750,50 @@ async function submitDecision() {
   } finally {
     savingDecision.value = false
   }
+}
+
+function downloadApplicationData(format = 'csv') {
+  if (!app.value) return
+  const safeName = (app.value.user?.name || `applicant-${app.value.id}`).toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+  if (format === 'json') {
+    const blob = new Blob([JSON.stringify(app.value, null, 2)], { type: 'application/json' })
+    triggerDownload(blob, `${safeName}-application.json`)
+    return
+  }
+
+  const rows = [['Section', 'Field', 'Value']]
+  const pushRow = (sec, field, val) => {
+    const clean = String(val ?? '').replace(/"/g, '""')
+    rows.push([`"${sec}"`, `"${String(field).replace(/"/g, '""')}"`, `"${clean}"`])
+  }
+
+  pushRow('Applicant', 'Name', app.value.user?.name)
+  pushRow('Applicant', 'Email', app.value.user?.email)
+  pushRow('Applicant', 'Phone', app.value.user?.phone)
+  pushRow('Applicant', 'Status', app.value.status)
+
+  for (const [k, v] of Object.entries(app.value.answers || {})) {
+    pushRow('Answers', k.replace(/_/g, ' '), formatAnswer(v))
+  }
+  for (const r of app.value.references || []) {
+    pushRow('References', r.referee_name || 'Referee', `${r.relationship || ''} · ${r.contact || ''} (${r.confirmed ? 'Confirmed' : 'Pending'})`)
+  }
+
+  const csv = rows.map((r) => r.join(',')).join('\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  triggerDownload(blob, `${safeName}-application.csv`)
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }
 
 function showFeedback(msg, type = 'success') {

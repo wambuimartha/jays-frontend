@@ -116,9 +116,29 @@
                 />
               </div>
             </div>
-            <v-chip size="small" :style="hostStatusStyle(detail.user.status)" class="text-capitalize font-weight-medium">
-              {{ detail.user.status }}
-            </v-chip>
+            <div class="d-flex align-center ga-2 flex-wrap">
+              <v-menu location="bottom end">
+                <template #activator="{ props: dlProps }">
+                  <v-btn
+                    v-bind="dlProps"
+                    size="small"
+                    variant="outlined"
+                    color="primary"
+                    class="text-none"
+                  >
+                    <v-icon start size="16">mdi-download-outline</v-icon>
+                    Download Data
+                  </v-btn>
+                </template>
+                <v-list density="compact">
+                  <v-list-item prepend-icon="mdi-file-delimited-outline" title="Download CSV Summary" @click="downloadHostData('csv')" />
+                  <v-list-item prepend-icon="mdi-code-json" title="Download Full JSON" @click="downloadHostData('json')" />
+                </v-list>
+              </v-menu>
+              <v-chip size="small" :style="hostStatusStyle(detail.user.status)" class="text-capitalize font-weight-medium">
+                {{ detail.user.status }}
+              </v-chip>
+            </div>
           </div>
 
           <!-- Property & Application Summary -->
@@ -146,6 +166,160 @@
               </div>
             </v-col>
           </v-row>
+
+          <!-- Confirmed Calendar Dates -->
+          <div class="mb-4">
+            <h3 class="font-serif text-subtitle-1 mb-2" style="color: #294C40;">Confirmed Calendar Dates</h3>
+            <div v-if="!detail.availability_dates?.length" class="text-body-2" style="color: #6B6F69;">
+              No upcoming availability or blocked dates recorded yet.
+            </div>
+            <div v-else class="d-flex flex-wrap ga-2">
+              <v-chip
+                v-for="d in detail.availability_dates"
+                :key="d.id"
+                size="small"
+                :color="d.status === 'available' ? 'success' : 'error'"
+                variant="tonal"
+              >
+                {{ formatDate(d.date) }} · {{ d.status === 'available' ? 'Available' : 'Blocked' }}
+                <span v-if="d.note" class="ml-1 opacity-75">({{ d.note }})</span>
+              </v-chip>
+            </div>
+          </div>
+
+          <!-- Application & House Photos -->
+          <div class="mb-5 pa-4" style="border: 1px solid #E4DCCD; border-radius: 10px; background: #FBF8F3;">
+            <h3 class="font-serif text-subtitle-1 mb-3" style="color: #294C40;">Application &amp; House Photos</h3>
+
+            <!-- Photos uploaded during application -->
+            <div class="mb-4">
+              <div class="text-caption font-weight-bold mb-2" style="color: #6B6F69; text-transform: uppercase;">
+                Uploaded During Application ({{ applicationPhotoUrls.length }})
+              </div>
+              <div v-if="!applicationPhotoUrls.length" class="text-body-2" style="color: #6B6F69;">
+                No application photos uploaded.
+              </div>
+              <v-row v-else dense>
+                <v-col v-for="p in applicationPhotoUrls" :key="`app-${p.id}`" cols="6" sm="4" md="3">
+                  <div class="rounded-lg overflow-hidden position-relative" style="border: 1px solid #E4DCCD; background: #fff;">
+                    <img
+                      :src="p.url"
+                      :alt="p.caption || 'Application photo'"
+                      style="width: 100%; height: 110px; object-fit: cover; display: block; cursor: pointer;"
+                      @click="previewPhotoUrl = p.url"
+                    />
+                    <div v-if="p.caption" class="pa-1 text-caption text-truncate" style="color: #4A4D49;">
+                      {{ p.caption }}
+                    </div>
+                  </div>
+                </v-col>
+              </v-row>
+            </div>
+
+            <!-- House photos (admin upload + gallery) -->
+            <div>
+              <div class="text-caption font-weight-bold mb-2" style="color: #6B6F69; text-transform: uppercase;">
+                Host House Photos ({{ propertyPhotoUrls.length }})
+              </div>
+              <div v-if="propertyPhotoUrls.length" class="mb-3">
+                <v-row dense>
+                  <v-col v-for="p in propertyPhotoUrls" :key="`prop-${p.id}`" cols="6" sm="4" md="3">
+                    <div class="rounded-lg overflow-hidden position-relative" style="border: 1px solid #E4DCCD; background: #fff;">
+                      <img
+                        :src="p.url"
+                        :alt="p.caption || 'House photo'"
+                        style="width: 100%; height: 110px; object-fit: cover; display: block; cursor: pointer;"
+                        @click="previewPhotoUrl = p.url"
+                      />
+                      <v-btn
+                        icon="mdi-delete-outline"
+                        size="x-small"
+                        color="error"
+                        variant="flat"
+                        style="position: absolute; top: 4px; right: 4px;"
+                        :loading="deletingPhotoId === p.id"
+                        @click="deleteHousePhoto(p.id)"
+                      />
+                      <div v-if="p.caption" class="pa-1 text-caption text-truncate" style="color: #4A4D49;">
+                        {{ p.caption }}
+                      </div>
+                    </div>
+                  </v-col>
+                </v-row>
+              </div>
+              <div v-else class="text-body-2 mb-3" style="color: #6B6F69;">
+                No house photos uploaded yet.
+              </div>
+
+              <!-- Admin upload form -->
+              <div class="d-flex flex-wrap align-center ga-2 pt-2" style="border-top: 1px solid #E4DCCD;">
+                <input
+                  ref="housePhotoInput"
+                  type="file"
+                  accept="image/*"
+                  class="text-caption"
+                  @change="onHousePhotoSelected"
+                />
+                <v-text-field
+                  v-model="housePhotoCaption"
+                  label="Caption (optional)"
+                  variant="outlined"
+                  density="compact"
+                  hide-details
+                  style="max-width: 220px; background: #fff;"
+                />
+                <v-btn
+                  size="small"
+                  color="#294C40"
+                  class="text-none text-white"
+                  :disabled="!selectedHousePhotoFile"
+                  :loading="uploadingHousePhoto"
+                  @click="uploadHousePhoto"
+                >
+                  <v-icon start size="16">mdi-camera-plus-outline</v-icon>
+                  Upload House Photo
+                </v-btn>
+              </div>
+            </div>
+          </div>
+
+          <!-- Host Application & Property Details (all data entered by host) -->
+          <v-expansion-panels v-if="hostAnswerEntries.length || detail.property" variant="accordion" class="mb-4">
+            <v-expansion-panel style="border: 1px solid #E4DCCD; border-radius: 10px; background: #FBF8F3;">
+              <v-expansion-panel-title class="font-serif text-subtitle-2" style="color: #294C40;">
+                All Data Entered by Host ({{ hostAnswerEntries.length }} answers)
+              </v-expansion-panel-title>
+              <v-expansion-panel-text>
+                <div v-if="detail.property" class="mb-4">
+                  <div class="text-caption font-weight-bold mb-2" style="color: #A85A38; text-transform: uppercase;">
+                    Property Details
+                  </div>
+                  <v-row dense>
+                    <v-col v-for="(val, key) in propertySummaryFields" :key="key" cols="12" sm="6">
+                      <div class="pa-2 rounded" style="background: #FFFFFF; border: 1px solid #EFEAE0;">
+                        <div class="text-caption" style="color: #6B6F69;">{{ key }}</div>
+                        <div class="text-body-2">{{ val }}</div>
+                      </div>
+                    </v-col>
+                  </v-row>
+                </div>
+
+                <div v-if="hostAnswerEntries.length">
+                  <div class="text-caption font-weight-bold mb-2" style="color: #A85A38; text-transform: uppercase;">
+                    Application Answers
+                  </div>
+                  <v-row dense>
+                    <v-col v-for="entry in hostAnswerEntries" :key="entry.key" cols="12" sm="6">
+                      <div class="pa-2 rounded" style="background: #FFFFFF; border: 1px solid #EFEAE0;">
+                        <div class="text-caption text-capitalize" style="color: #6B6F69;">{{ entry.label }}</div>
+                        <div class="text-body-2" style="white-space: pre-wrap;">{{ entry.value }}</div>
+                      </div>
+                    </v-col>
+                  </v-row>
+                </div>
+              </v-expansion-panel-text>
+            </v-expansion-panel>
+          </v-expansion-panels>
 
           <!-- Agreements -->
           <div class="mb-4">
@@ -469,6 +643,16 @@
       </v-card>
     </v-dialog>
 
+    <!-- Photo Lightbox Preview -->
+    <v-dialog v-model="photoDialogOpen" max-width="760">
+      <v-card class="pa-2 jays-card">
+        <img :src="previewPhotoUrl" alt="Host photo preview" style="width: 100%; max-height: 75vh; object-fit: contain; display: block;" />
+        <div class="d-flex justify-end pa-2">
+          <v-btn variant="text" class="text-none" @click="previewPhotoUrl = ''">Close</v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
+
     <!-- Confirm Dialog -->
     <v-dialog v-model="confirmDialog" max-width="440">
       <v-card class="pa-6">
@@ -495,7 +679,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import PortalLayout from '@/layouts/PortalLayout.vue'
 import WhatsAppNudgeButton from '@/components/WhatsAppNudgeButton.vue'
@@ -522,9 +706,23 @@ const enforcing = ref(false)
 const feedbackMsg = ref('')
 const feedbackType = ref('success')
 
+const applicationPhotoUrls = ref([])
+const propertyPhotoUrls = ref([])
+const housePhotoInput = ref(null)
+const selectedHousePhotoFile = ref(null)
+const housePhotoCaption = ref('')
+const uploadingHousePhoto = ref(false)
+const deletingPhotoId = ref(null)
+const previewPhotoUrl = ref('')
+const photoDialogOpen = computed({
+  get: () => !!previewPhotoUrl.value,
+  set: (v) => { if (!v) previewPhotoUrl.value = '' },
+})
+
 const statusFilters = [
   { label: 'All', value: 'all' },
   { label: 'Active', value: 'active' },
+  { label: 'Verified', value: 'verified' },
   { label: 'Suspended', value: 'suspended' },
   { label: 'Deactivated', value: 'deactivated' },
 ]
@@ -538,7 +736,10 @@ const docCategories = [
 
 const filteredHosts = computed(() => {
   return hosts.value.filter((h) => {
-    const matchesStatus = statusFilter.value === 'all' || h.status === statusFilter.value
+    const matchesStatus = statusFilter.value === 'all'
+      || (statusFilter.value === 'verified'
+        ? (h.verified_docs_count || 0) >= 4
+        : h.status === statusFilter.value)
     const q = search.value.trim().toLowerCase()
     const matchesQuery = !q
       || (h.name || '').toLowerCase().includes(q)
@@ -563,6 +764,80 @@ async function loadHosts() {
   }
 }
 
+function revokeHostPhotoUrls() {
+  for (const p of [...applicationPhotoUrls.value, ...propertyPhotoUrls.value]) {
+    URL.revokeObjectURL(p.url)
+  }
+  applicationPhotoUrls.value = []
+  propertyPhotoUrls.value = []
+}
+
+async function loadHostPhotos(appPhotos = [], propPhotos = []) {
+  revokeHostPhotoUrls()
+  const loadList = async (list) => {
+    const loaded = []
+    for (const item of list) {
+      try {
+        const res = await http.get(`/admin/photos/${item.id}`, { responseType: 'blob' })
+        loaded.push({ id: item.id, caption: item.caption, url: URL.createObjectURL(res.data) })
+      } catch {
+        // skip broken photo
+      }
+    }
+    return loaded
+  }
+  const [appLoaded, propLoaded] = await Promise.all([loadList(appPhotos), loadList(propPhotos)])
+  applicationPhotoUrls.value = appLoaded
+  propertyPhotoUrls.value = propLoaded
+}
+
+function onHousePhotoSelected(e) {
+  selectedHousePhotoFile.value = e.target?.files?.[0] || null
+}
+
+async function uploadHousePhoto() {
+  if (!selectedHousePhotoFile.value || !detail.value?.user?.id) return
+  uploadingHousePhoto.value = true
+  try {
+    const fd = new FormData()
+    fd.append('photo', selectedHousePhotoFile.value)
+    if (housePhotoCaption.value.trim()) {
+      fd.append('caption', housePhotoCaption.value.trim())
+    }
+    await http.post(`/admin/hosts/${detail.value.user.id}/photos`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    selectedHousePhotoFile.value = null
+    housePhotoCaption.value = ''
+    if (housePhotoInput.value) housePhotoInput.value.value = ''
+    feedbackMsg.value = 'House photo uploaded.'
+    feedbackType.value = 'success'
+    await selectHost(detail.value.user.id)
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Failed to upload house photo.'
+    feedbackType.value = 'error'
+  } finally {
+    uploadingHousePhoto.value = false
+  }
+}
+
+async function deleteHousePhoto(photoId) {
+  deletingPhotoId.value = photoId
+  try {
+    await http.delete(`/admin/photos/${photoId}`)
+    feedbackMsg.value = 'House photo deleted.'
+    feedbackType.value = 'success'
+    await selectHost(detail.value.user.id)
+  } catch (err) {
+    feedbackMsg.value = err.response?.data?.message || 'Failed to delete house photo.'
+    feedbackType.value = 'error'
+  } finally {
+    deletingPhotoId.value = null
+  }
+}
+
+onBeforeUnmount(revokeHostPhotoUrls)
+
 async function selectHost(id) {
   selectedHostId.value = id
   detailLoading.value = true
@@ -570,6 +845,10 @@ async function selectHost(id) {
   try {
     const res = await http.get(`/admin/hosts/${id}`)
     detail.value = res.data.data
+    await loadHostPhotos(
+      detail.value.application_photos || [],
+      detail.value.property_photos || [],
+    )
   } catch (err) {
     feedbackMsg.value = err.response?.data?.message || 'Could not load host details.'
     feedbackType.value = 'error'
@@ -736,6 +1015,93 @@ function formatRelativeTime(dateStr) {
   if (hours < 24) return `${hours}h ago`
   const days = Math.floor(hours / 24)
   return days === 1 ? '1 day ago' : `${days} days ago`
+}
+
+const hostAnswerEntries = computed(() => {
+  const answers = detail.value?.application?.answers
+  if (!answers || typeof answers !== 'object') return []
+  return Object.entries(answers).map(([key, val]) => ({
+    key,
+    label: key.replace(/_/g, ' '),
+    value: Array.isArray(val)
+      ? val.map((v) => (typeof v === 'object' ? JSON.stringify(v) : String(v))).join(', ')
+      : typeof val === 'object' && val !== null
+        ? JSON.stringify(val, null, 2)
+        : val === true
+          ? 'Yes'
+          : val === false
+            ? 'No'
+            : String(val ?? '—'),
+  }))
+})
+
+const propertySummaryFields = computed(() => {
+  const p = detail.value?.property
+  if (!p) return {}
+  return {
+    'Property Name': p.name || '—',
+    'Category': (p.category || '—').replace(/_/g, ' '),
+    'Property Type': p.property_type || '—',
+    'Guest Access': p.guest_access || '—',
+    'Neighbourhood': p.city_neighbourhood || '—',
+    'Bedrooms / Bathrooms': `${p.bedrooms ?? '—'} bed / ${p.bathrooms ?? '—'} bath`,
+    'Amenities': Array.isArray(p.amenities) ? p.amenities.join(', ') : (p.amenities || '—'),
+    'Safety Features': Array.isArray(p.safety_features) ? p.safety_features.join(', ') : (p.safety_features || '—'),
+    'Description': p.description || '—',
+  }
+})
+
+function downloadHostData(format = 'csv') {
+  if (!detail.value) return
+  const safeName = (detail.value.user?.name || 'host').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+  if (format === 'json') {
+    const blob = new Blob([JSON.stringify(detail.value, null, 2)], { type: 'application/json' })
+    triggerDownload(blob, `${safeName}-data.json`)
+    return
+  }
+
+  const rows = [['Section', 'Field', 'Value']]
+  const pushRow = (sec, field, val) => {
+    const clean = String(val ?? '').replace(/"/g, '""')
+    rows.push([`"${sec}"`, `"${String(field).replace(/"/g, '""')}"`, `"${clean}"`])
+  }
+
+  const u = detail.value.user || {}
+  pushRow('Profile', 'Name', u.name)
+  pushRow('Profile', 'Email', u.email)
+  pushRow('Profile', 'Phone', u.phone)
+  pushRow('Profile', 'Status', u.status)
+  pushRow('Profile', 'Access Level', u.access_level)
+  pushRow('Profile', 'WhatsApp Opt-In', u.whatsapp_opt_in ? 'Yes' : 'No')
+
+  for (const [k, v] of Object.entries(propertySummaryFields.value)) {
+    pushRow('Property', k, v)
+  }
+  for (const entry of hostAnswerEntries.value) {
+    pushRow('Application', entry.label, entry.value)
+  }
+  for (const d of detail.value.availability_dates || []) {
+    pushRow('Calendar', d.date, `${d.status}${d.note ? ` (${d.note})` : ''}`)
+  }
+  for (const a of detail.value.agreement_acceptances || []) {
+    pushRow('Agreements', a.agreement?.title || 'Agreement', `${a.agreement?.version || ''} — ${a.accepted_at || ''}`)
+  }
+
+  const csv = rows.map((r) => r.join(',')).join('\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  triggerDownload(blob, `${safeName}-data.csv`)
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }
 
 async function onHostNudged() {

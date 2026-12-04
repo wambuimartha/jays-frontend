@@ -528,7 +528,7 @@
                 If shortlisted, we will arrange a short conversation, a home walkthrough (virtual or in person) and your host onboarding. After approval your dashboard opens and you read and sign the Host–Partner Agreement and legal declaration.
               </p>
               <p class="text-caption mb-4" style="color: #6B6F69;">
-                Your answers are reviewed privately by the JAYS team.
+                Your answers are reviewed privately by the JAYS team. By submitting, you consent to receive WhatsApp coordination updates from JAYS Homestays.
               </p>
             </div>
 

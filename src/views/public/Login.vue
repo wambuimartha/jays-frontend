@@ -55,8 +55,8 @@
                 {{ infoMessage }}
               </v-alert>
 
-              <!-- MODE A: CODE (OTP) SIGN IN (DEFAULT) -->
-              <div v-if="loginMode === 'code'">
+              <!-- MODE A: CODE (OTP) SIGN IN -->
+              <div>
                 <div class="labelled-box mb-4">
                   <label class="labelled-box-label">EMAIL</label>
                   <input
@@ -123,60 +123,6 @@
                       · Expires in 10 minutes
                     </span>
                   </div>
-                </div>
-
-                <v-divider class="my-5" />
-
-                <div class="text-center">
-                  <a href="#" class="text-body-2 text-muted" style="color: #6B6F69;" @click.prevent="switchMode('password')">
-                    Use a password instead
-                  </a>
-                </div>
-              </div>
-
-              <!-- MODE B: PASSWORD SIGN IN -->
-              <div v-else>
-                <div class="labelled-box mb-4">
-                  <label class="labelled-box-label">EMAIL</label>
-                  <input
-                    v-model="email"
-                    type="email"
-                    class="labelled-box-input"
-                    placeholder="grace@email.com"
-                    autocomplete="email"
-                  />
-                </div>
-
-                <div class="mb-4">
-                  <PasswordField
-                    v-model="password"
-                    label="PASSWORD"
-                    placeholder="••••••••••"
-                    autocomplete="current-password"
-                    @enter="handlePasswordLogin"
-                  />
-                </div>
-
-                <v-btn
-                  color="primary"
-                  block
-                  size="large"
-                  class="text-none font-weight-bold mb-4"
-                  style="background-color: #294C40 !important;"
-                  :loading="loggingInPassword"
-                  :disabled="!email || !password"
-                  @click="handlePasswordLogin"
-                >
-                  Sign in
-                </v-btn>
-
-                <div class="d-flex flex-column align-center ga-2 text-caption">
-                  <a href="#" class="text-primary font-weight-medium" @click.prevent="switchMode('code')">
-                    Forgot it? Email me a code instead
-                  </a>
-                  <a href="#" class="text-muted" style="color: #6B6F69;" @click.prevent="switchMode('code')">
-                    Use an email code instead
-                  </a>
                 </div>
               </div>
             </v-card>
@@ -248,34 +194,23 @@ import { useAuthStore } from '@/stores/auth'
 import PublicHeader from '@/components/PublicHeader.vue'
 import PublicFooter from '@/components/PublicFooter.vue'
 import OtpInput from '@/components/OtpInput.vue'
-import PasswordField from '@/components/PasswordField.vue'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
 // State
-const loginMode = ref(localStorage.getItem('jays_login_method') || 'code')
 const email = ref('')
-const password = ref('')
 const otpCode = ref('')
 const codeSent = ref(false)
 const editingEmail = ref(false)
 const cooldownSeconds = ref(0)
 const loadingOtp = ref(false)
 const verifyingOtp = ref(false)
-const loggingInPassword = ref(false)
 const errorMessage = ref('')
 const infoMessage = ref('')
 
 let cooldownInterval = null
-
-function switchMode(mode) {
-  loginMode.value = mode
-  localStorage.setItem('jays_login_method', mode)
-  errorMessage.value = ''
-  infoMessage.value = ''
-}
 
 function formatCooldown(secs) {
   const m = Math.floor(secs / 60)
@@ -348,21 +283,6 @@ async function handleVerifyOtp() {
     errorMessage.value = err.response?.data?.message || 'Invalid or expired code. Please try again.'
   } finally {
     verifyingOtp.value = false
-  }
-}
-
-async function handlePasswordLogin() {
-  if (!email.value || !password.value) return
-  loggingInPassword.value = true
-  errorMessage.value = ''
-
-  try {
-    await authStore.loginWithPassword(email.value, password.value)
-    redirectAfterAuth()
-  } catch (err) {
-    errorMessage.value = err.response?.data?.message || 'Email or password is incorrect.'
-  } finally {
-    loggingInPassword.value = false
   }
 }
 

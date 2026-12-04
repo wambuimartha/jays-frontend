@@ -35,7 +35,7 @@ const routes = [
   { path: '/request-access', name: 'RequestAccess', component: RequestAccess },
   { path: '/contact', name: 'Contact', component: Contact },
   { path: '/login', name: 'Login', component: Login, meta: { guestOnly: true } },
-  { path: '/join', name: 'Join', component: Join, meta: { guestOnly: true } },
+  { path: '/join', name: 'Join', component: Join },
   { path: '/privacy', name: 'Privacy', component: Legal },
   { path: '/terms', name: 'Terms', component: Legal },
 

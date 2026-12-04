@@ -50,8 +50,67 @@
           </slot>
         </div>
 
-        <!-- TOP RIGHT: USER PROFILE & SECURITY MENU -->
-        <div class="d-flex align-center ga-3">
+        <!-- TOP RIGHT: NOTIFICATIONS BELL & USER PROFILE MENU -->
+        <div class="d-flex align-center ga-2 ga-sm-3">
+          <v-menu location="bottom end" @update:model-value="onNotifMenuToggle">
+            <template #activator="{ props: bellProps }">
+              <v-btn
+                v-bind="bellProps"
+                icon
+                variant="outlined"
+                color="primary"
+                size="small"
+                aria-label="Notifications"
+                style="background: #FFFFFF; border-color: #E4DCCD; width: 34px; height: 34px;"
+              >
+                <v-badge
+                  v-if="unreadCount > 0"
+                  :content="unreadCount"
+                  color="error"
+                  offset-x="-2"
+                  offset-y="-2"
+                >
+                  <v-icon size="19" color="primary">mdi-bell-outline</v-icon>
+                </v-badge>
+                <v-icon v-else size="19" color="primary">mdi-bell-outline</v-icon>
+              </v-btn>
+            </template>
+
+            <v-card class="pa-2 jays-card" min-width="290" max-width="340" style="border-radius: 14px;">
+              <div class="px-3 py-2 d-flex align-center justify-space-between">
+                <span class="text-body-2 font-weight-bold text-forest">Updates &amp; Notifications</span>
+                <v-chip v-if="notifications.length" size="x-small" color="primary" variant="tonal">
+                  {{ notifications.length }}
+                </v-chip>
+              </div>
+              <v-divider class="my-1" />
+
+              <v-list v-if="notifications.length" density="compact" class="pa-0">
+                <v-list-item
+                  v-for="item in notifications"
+                  :key="item.id"
+                  :to="item.to"
+                  rounded="lg"
+                  class="mb-1"
+                >
+                  <template #prepend>
+                    <v-icon :icon="item.icon || 'mdi-bell-outline'" :color="item.color || '#294C40'" size="20" class="mr-2" />
+                  </template>
+                  <v-list-item-title class="text-body-2 font-weight-medium" style="white-space: normal; color: #2D302D;">
+                    {{ item.title }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle class="text-caption" style="white-space: normal; color: #6B6F69;">
+                    {{ item.subtitle }}
+                  </v-list-item-subtitle>
+                </v-list-item>
+              </v-list>
+
+              <div v-else class="px-3 py-5 text-center text-caption" style="color: #6B6F69;">
+                You're all caught up! No new updates right now.
+              </div>
+            </v-card>
+          </v-menu>
+
           <v-menu location="bottom end">
             <template #activator="{ props: menuProps }">
               <v-btn
@@ -81,11 +140,6 @@
 
               <v-list density="compact" nav class="pa-0">
                 <v-list-item
-                  prepend-icon="mdi-shield-lock-outline"
-                  title="Security & Password"
-                  @click="showSecurityDialog = true"
-                />
-                <v-list-item
                   prepend-icon="mdi-logout"
                   title="Sign out"
                   color="error"
@@ -97,41 +151,20 @@
         </div>
       </header>
 
-      <!-- DISMISSIBLE TIP: PASSWORD TIP -->
-      <div
-        v-if="showPasswordTip"
-        class="password-tip mx-4 mx-md-6 mt-3 pa-3 rounded-lg d-flex align-center justify-space-between"
-      >
-        <div class="d-flex align-center ga-2 text-body-2" style="color: #294C40;">
-          <v-icon size="18" color="secondary">mdi-lightbulb-outline</v-icon>
-          <span>Prefer a password? Add one under Security in your profile menu.</span>
-        </div>
-        <v-btn
-          icon="mdi-close"
-          variant="text"
-          size="x-small"
-          aria-label="Dismiss tip"
-          @click="dismissPasswordTip"
-        />
-      </div>
-
       <!-- MAIN PAGE VIEW -->
       <main class="portal-main-content flex-grow-1 pa-4 pa-md-6">
         <slot />
       </main>
     </div>
-
-    <!-- SECURITY DIALOG -->
-    <SecurityDialog v-model="showSecurityDialog" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import http from '@/api/http'
 import IMAGES from '@/config/images'
-import SecurityDialog from '@/components/SecurityDialog.vue'
 
 defineProps({
   pageTitle: {
@@ -144,23 +177,37 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
-const showSecurityDialog = ref(false)
-const tipDismissed = ref(localStorage.getItem('jays_password_tip_dismissed') === 'true')
+const notifications = ref([])
+const seenIds = ref(JSON.parse(localStorage.getItem('jays_seen_notifications') || '[]'))
+
+const unreadCount = computed(() => {
+  return notifications.value.filter((n) => !seenIds.value.includes(n.id)).length
+})
+
+async function fetchNotifications() {
+  try {
+    const res = await http.get('/notifications')
+    notifications.value = res.data?.data || []
+  } catch {
+    // non-fatal
+  }
+}
+
+function onNotifMenuToggle(open) {
+  if (open && notifications.value.length > 0) {
+    const ids = notifications.value.map((n) => n.id)
+    seenIds.value = ids
+    localStorage.setItem('jays_seen_notifications', JSON.stringify(ids))
+  }
+}
+
+onMounted(fetchNotifications)
 
 const user = computed(() => authStore.user)
 const isStaff = computed(() => authStore.isStaff)
 const userName = computed(() => user.value?.name || 'User')
 const userEmail = computed(() => user.value?.email || '')
 const homeRoute = computed(() => isStaff.value ? '/admin' : '/host')
-
-const showPasswordTip = computed(() => {
-  return !authStore.hasPassword && !tipDismissed.value
-})
-
-function dismissPasswordTip() {
-  tipDismissed.value = true
-  localStorage.setItem('jays_password_tip_dismissed', 'true')
-}
 
 // Host nav items: Dashboard, Application, Agreements, My property, Availability, Documents
 // Applicants: Dashboard, Agreements, My property, Availability, Documents are blocked with a lock icon

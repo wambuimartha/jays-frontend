@@ -145,7 +145,7 @@
           >
             <template #label>
               <span class="text-body-2" style="color: #2D302D; line-height: 1.5;">
-                I have read and accept the Host–Partner Agreement, including the calendar and availability clauses.
+                I have read and accept the Host–Partner Agreement, including the calendar and availability clauses, and consent to receive WhatsApp coordination updates from JAYS Homestays.
               </span>
             </template>
           </v-checkbox>
