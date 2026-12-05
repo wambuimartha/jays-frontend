@@ -115,7 +115,7 @@
             <v-col cols="12" md="4" class="d-flex justify-center justify-md-end mt-4 mt-md-0">
               <img
                 :src="IMAGES.storyBeganIllustration"
-                alt="JAYS Homestays home, garden tree, orange pathway, and family sharing tea"
+                alt="JAYS Homely home, garden tree, orange pathway, and family sharing tea"
                 class="rounded-xl"
                 style="max-width: 100%; width: 290px; height: auto; object-fit: contain; mix-blend-mode: multiply;"
                 width="290"

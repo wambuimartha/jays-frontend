@@ -12,12 +12,12 @@
       <router-link
         to="/"
         class="d-inline-flex align-center text-decoration-none header-logo-link"
-        aria-label="JAYS Homestays Home"
+        aria-label="JAYS Homely Home"
         @click="mobileOpen = false"
       >
         <img
           :src="IMAGES.logo"
-          alt="JAYS Homestays"
+          alt="JAYS Homely"
           class="header-logo-img"
         />
       </router-link>

@@ -8,7 +8,7 @@
             <router-link to="/" class="d-inline-flex align-center text-decoration-none footer-brand-link">
               <img
                 :src="IMAGES.footerLogo"
-                alt="JAYS Homestays"
+                alt="JAYS Homely"
                 height="58"
                 class="footer-logo-img"
               />

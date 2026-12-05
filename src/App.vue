@@ -9,16 +9,46 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useHead, useSeoMeta } from '@unhead/vue'
 import { useAuthStore } from '@/stores/auth'
+
+const DEFAULT_TITLE = 'JAYS Homely | More than a stay. A shared life.'
+const DEFAULT_DESCRIPTION =
+  'A curated network of Christian family homes in Kenya, where guests are welcomed into real family life, with dignity, care and professional standards.'
+const SITE_URL = 'https://jayshomely.com'
 
 const INACTIVITY_LIMIT_MS = 30 * 60 * 1000 // 30 minutes
 const ACTIVITY_KEY = 'jays_last_activity'
 const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'scroll']
 
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+
+const canonicalUrl = computed(() => {
+  const path = route.path === '/' ? '/' : route.path.replace(/\/+$/, '')
+  return `${SITE_URL}${path}`
+})
+
+useSeoMeta({
+  title: () => route.meta?.title || DEFAULT_TITLE,
+  description: () => route.meta?.description || DEFAULT_DESCRIPTION,
+  ogTitle: () => route.meta?.title || DEFAULT_TITLE,
+  ogDescription: () => route.meta?.description || DEFAULT_DESCRIPTION,
+  ogUrl: () => canonicalUrl.value,
+  robots: () => (route.meta?.noindex ? 'noindex, nofollow' : undefined),
+})
+
+useHead({
+  link: [
+    {
+      rel: 'canonical',
+      href: () => canonicalUrl.value,
+    },
+  ],
+})
 
 let checkInterval = null
 let lastRecordedAt = 0

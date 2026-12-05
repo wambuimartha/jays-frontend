@@ -2,6 +2,10 @@
   RewriteEngine On
   RewriteBase /
 
+  # Redirect www to bare domain
+  RewriteCond %{HTTP_HOST} ^www\.jayshomely\.com$ [NC]
+  RewriteRule ^(.*)$ https://jayshomely.com/$1 [R=301,L]
+
   # Do not rewrite existing files or directories
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /host
+Disallow: /join
+Disallow: /login
+
+Sitemap: https://jayshomely.com/sitemap.xml
