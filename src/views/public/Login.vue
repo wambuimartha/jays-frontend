@@ -11,10 +11,7 @@
             <div class="d-inline-block px-3 py-1 rounded-pill mb-2 font-weight-bold text-caption" style="background: #F7C948; color: #1E372E; letter-spacing: 0.5px;">
               SIGN IN &amp; HOST PORTAL
             </div>
-            <h1 class="font-serif text-h4 mb-1" style="color: #FFFFFF !important;">Sign in and join</h1>
-            <p class="text-body-2 mb-0" style="color: rgba(255, 255, 255, 0.88);">
-              Email codes only by default. No passwords required, no invitation codes to type.
-            </p>
+            <h1 class="font-serif text-h4 mb-0" style="color: #FFFFFF !important;">Sign in and join</h1>
           </div>
         </div>
       </div>
